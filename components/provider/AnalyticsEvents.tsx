@@ -6,7 +6,7 @@
    One global click listener (event delegation) turns important
    links into named GA4 funnel events. Future CTAs using the same
    destinations are covered automatically. Rendered once from the
-   root layout, next to <GoogleAnalytics />.
+   root layout when a GA4 measurement ID is configured.
 ----------------------------------------------------------------- */
 import { useEffect } from "react";
 import { trackGAEvent } from "@/lib/analytics";

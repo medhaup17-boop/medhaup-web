@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import AnalyticsEvents from "@/components/provider/AnalyticsEvents";
 import AttributionCapture from "@/components/provider/AttributionCapture";
 import SiteChrome from "@/components/layout/SiteChrome";
@@ -113,6 +112,22 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WW359GXF" />
+        <script
+          data-ga-id={GA_ID}
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag() { window.dataLayer.push(arguments); }
+              gtag('js', new Date());
+              if (document.currentScript.dataset.gaId) {
+                gtag('config', document.currentScript.dataset.gaId);
+              }
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${jakarta.variable} ${inter.variable} font-sans antialiased`}
       >
@@ -123,12 +138,7 @@ export default async function RootLayout({
           </SiteChrome>
         </SiteProvider>
         <AttributionCapture />
-        {GA_ID && (
-          <>
-            <GoogleAnalytics gaId={GA_ID} />
-            <AnalyticsEvents />
-          </>
-        )}
+        {GA_ID && <AnalyticsEvents />}
       </body>
     </html>
   );

@@ -1,9 +1,14 @@
 "use client";
 
-import { sendGAEvent } from "@next/third-parties/google";
 import { getAttributionEventParams } from "@/lib/attribution";
 
 export type AnalyticsEventParams = Record<string, unknown>;
+
+declare global {
+  interface Window {
+    gtag?: (command: "event", name: string, params: AnalyticsEventParams) => void;
+  }
+}
 
 export type AnalyticsItem = {
   item_id: string;
@@ -34,7 +39,7 @@ export function trackGAEvent(
 ) {
   if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_GA_ID) return;
 
-  sendGAEvent("event", eventName, {
+  window.gtag?.("event", eventName, {
     page_path: window.location.pathname,
     ...getAttributionEventParams(),
     ...params,
