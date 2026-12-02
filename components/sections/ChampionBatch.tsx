@@ -87,7 +87,7 @@ export default function ChampionBatch() {
             <div className="p-5 sm:p-8">
               <Image
                 src="https://res.cloudinary.com/dxzuvk7np/image/upload/v1796192572/WhatsApp_Image_2026-12-02_at_11.31.19_AM_daoh8p.jpg"
-                alt="medhaup Champion Batch for ANM/GNM 2027, featuring the teaching faculty and Diwali offer"
+                alt="medhaup Champion Batch for ANM/GNM 2027, featuring the teaching faculty and promotional offer"
                 width={640}
                 height={640}
                 sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 1023px) calc(100vw - 112px), 516px"
@@ -116,7 +116,7 @@ export default function ChampionBatch() {
                 Course fees
               </p>
               <h3 className="font-heading mt-2 text-xl font-extrabold text-navy">
-                Diwali Special Offer
+                Black Friday Sale
               </h3>
               <p className="mt-6 text-sm text-navy/65">
                 Regular price{" "}

@@ -33,7 +33,7 @@ const SUBJECTS = [
 const FAQS = [
   {
     q: "What is the course fee?",
-    a: `${CHAMPION_BATCH.name} has a Diwali special fee of ${formatINR(CHAMPION_BATCH.offerPrice)} (regular price ${formatINR(CHAMPION_BATCH.regularPrice)}). Join with ${formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining ${formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable payment schedule. Course access lasts until the ANM/GNM 2027 entrance examination, subject to the platform’s access policy.`,
+    a: `${CHAMPION_BATCH.name} has a Black Friday Sale fee of ${formatINR(CHAMPION_BATCH.offerPrice)} (regular price ${formatINR(CHAMPION_BATCH.regularPrice)}). Join with ${formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining ${formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable payment schedule. Course access lasts until the ANM/GNM 2027 entrance examination, subject to the platform’s access policy.`,
   },
   {
     q: "Is the course fully online?",

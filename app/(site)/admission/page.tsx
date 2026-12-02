@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/coursePricing";
 export const revalidate = 60;
 
 const title = "ANM/GNM 2027 Course Admission";
-const description = `Join medhaup's ${CHAMPION_BATCH.name} for ANM/GNM 2027. Diwali offer: ${formatINR(CHAMPION_BATCH.offerPrice)} total, join with ${formatINR(CHAMPION_BATCH.joiningAmount)}. Get personal admission guidance in Bengali or English.`;
+const description = `Join medhaup's ${CHAMPION_BATCH.name} for ANM/GNM 2027. Black Friday Sale: ${formatINR(CHAMPION_BATCH.offerPrice)} total, join with ${formatINR(CHAMPION_BATCH.joiningAmount)}. Get personal admission guidance in Bengali or English.`;
 
 export const metadata = createPageMetadata({
   title,

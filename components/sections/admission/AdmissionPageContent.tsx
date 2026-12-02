@@ -50,7 +50,7 @@ const FAQS = [
   },
   {
     q: "Can I join with an initial payment?",
-    a: `Yes. The Diwali offer fee for ${CHAMPION_BATCH.name} is ${formatINR(CHAMPION_BATCH.offerPrice)}, reduced from ${formatINR(CHAMPION_BATCH.regularPrice)}. Join with ${formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining ${formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable payment schedule.`,
+    a: `Yes. The Black Friday Sale fee for ${CHAMPION_BATCH.name} is ${formatINR(CHAMPION_BATCH.offerPrice)}, reduced from ${formatINR(CHAMPION_BATCH.regularPrice)}. Join with ${formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining ${formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable payment schedule.`,
   },
   {
     q: "What if the batch fills up?",
@@ -232,7 +232,7 @@ export default function AdmissionPageContent({
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-white/65">
                   Download the medhaup app and choose {CHAMPION_BATCH.name}.
-                  The Diwali offer fee is {formatINR(CHAMPION_BATCH.offerPrice)}.
+                  The Black Friday Sale fee is {formatINR(CHAMPION_BATCH.offerPrice)}.
                   Join with {formatINR(CHAMPION_BATCH.joiningAmount)} and pay the
                   remaining {formatINR(CHAMPION_BATCH.remainingAmount)} according
                   to the applicable payment schedule.
@@ -311,7 +311,7 @@ export default function AdmissionPageContent({
               </p>
 
               <div className="mt-5 rounded-2xl border border-orange/25 bg-white p-4 sm:p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-navy/65">Diwali Special Offer</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-navy/65">Black Friday Sale</p>
                 <p className="font-heading mt-1 text-sm font-bold text-navy">{CHAMPION_BATCH.name}</p>
                 <p className="mt-3 text-sm text-navy/65">
                   Regular price <del>{formatINR(CHAMPION_BATCH.regularPrice)}</del>
