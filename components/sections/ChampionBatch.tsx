@@ -1,10 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
   Check,
   ChevronDown,
   GraduationCap,
-  ImageIcon,
   MessageCircle,
   Phone,
   Smartphone,
@@ -85,32 +85,14 @@ export default function ChampionBatch() {
         <div className="overflow-hidden rounded-[2rem] border border-navy/10 bg-cream shadow-xl shadow-navy/5">
           <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
             <div className="p-5 sm:p-8">
-              {/* Replace this placeholder with the batch artwork when available. */}
-              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-navy p-6 text-center text-white">
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[32px] border-white/5"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -bottom-20 -left-12 h-64 w-64 rounded-full border-[40px] border-orange/15"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-4 rounded-xl border border-dashed border-white/25"
-                />
-                <div className="relative">
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-white/10">
-                    <ImageIcon size={28} strokeWidth={1.5} aria-hidden="true" />
-                  </span>
-                  <p className="font-heading mt-5 text-lg font-bold">
-                    Batch image placeholder
-                  </p>
-                  <p className="mt-2 text-xs font-medium uppercase tracking-widest text-white/65">
-                    ANM/GNM 2027 · Champion Batch
-                  </p>
-                </div>
-              </div>
+              <Image
+                src="https://res.cloudinary.com/dxzuvk7np/image/upload/v1796192572/WhatsApp_Image_2026-12-02_at_11.31.19_AM_daoh8p.jpg"
+                alt="medhaup Champion Batch for ANM/GNM 2027, featuring the teaching faculty and Diwali offer"
+                width={640}
+                height={640}
+                sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 1023px) calc(100vw - 112px), 516px"
+                className="h-auto w-full rounded-2xl"
+              />
 
               <div className="mt-6 flex items-start gap-3">
                 <GraduationCap
@@ -138,7 +120,9 @@ export default function ChampionBatch() {
               </h3>
               <p className="mt-6 text-sm text-navy/65">
                 Regular price{" "}
-                <del className="ml-2 decoration-navy/50">{formatINR(CHAMPION_BATCH.regularPrice)}</del>
+                <del className="ml-2 decoration-navy/50">
+                  {formatINR(CHAMPION_BATCH.regularPrice)}
+                </del>
               </p>
               <p className="font-heading mt-2 flex flex-wrap items-baseline gap-x-3 text-navy">
                 <span className="text-5xl font-extrabold tracking-tight sm:text-6xl">
@@ -156,7 +140,8 @@ export default function ChampionBatch() {
                     Join now
                   </dt>
                   <dd className="font-heading mt-1 text-2xl font-extrabold text-navy">
-                    {formatINR(CHAMPION_BATCH.joiningAmount)} <span className="text-xs font-semibold">Only</span>
+                    {formatINR(CHAMPION_BATCH.joiningAmount)}{" "}
+                    <span className="text-xs font-semibold">Only</span>
                   </dd>
                 </div>
                 <div className="px-4 sm:px-5">
@@ -196,7 +181,8 @@ export default function ChampionBatch() {
                 Get admission guidance
               </Link>
               <p className="mt-2 text-center text-xs leading-5 text-navy/65">
-                Need help enrolling? Share your details and we&apos;ll guide you.
+                Need help enrolling? Share your details and we&apos;ll guide
+                you.
               </p>
               <p className="mt-4 border-t border-navy/10 pt-4 text-xs leading-5 text-navy/65">
                 Fees, including the ₹450 joining amount, are non-refundable,

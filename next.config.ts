@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const assetUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
-const assetPattern = assetUrl ? new URL(`${assetUrl.replace(/\/$/, "")}/**`) : null;
+const assetPattern = assetUrl
+  ? new URL(`${assetUrl.replace(/\/$/, "")}/**`)
+  : null;
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -28,6 +30,13 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        port: "",
+        pathname: "/dxzuvk7np/image/upload/**",
+        search: "",
+      },
       {
         protocol: "https",
         hostname: "ik.imagekit.io",
