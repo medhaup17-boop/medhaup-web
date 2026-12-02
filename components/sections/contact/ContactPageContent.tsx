@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -14,7 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useSite } from "@/components/provider/SiteProvider";
-import { trackGAEvent } from "@/lib/analytics";
+import { trackContactConversion, trackGAEvent } from "@/lib/analytics";
 import { appendAttributionToFormData } from "@/lib/attribution";
 import { CHAMPION_BATCH } from "@/lib/champion-batch";
 import { formatINR } from "@/lib/coursePricing";
@@ -54,28 +54,37 @@ type Status = "idle" | "sending" | "success" | "error";
 export default function ContactPageContent() {
   const SITE = useSite();
   const [status, setStatus] = useState<Status>("idle");
+  const submissionInFlight = useRef(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submissionInFlight.current) return;
+
+    submissionInFlight.current = true;
     setStatus("sending");
 
     const form = e.currentTarget;
-    const data = new FormData(form);
-    data.append("access_key", WEB3FORMS_ACCESS_KEY);
-    data.append("from_name", "medhaup Website Contact Form");
-    data.append("form_type", "contact");
-    appendAttributionToFormData(data);
 
     try {
+      // Keep the same opaque ID on the accepted enquiry and its Ads conversion.
+      const submissionId = crypto.randomUUID();
+      const data = new FormData(form);
+      data.append("access_key", WEB3FORMS_ACCESS_KEY);
+      data.append("from_name", "medhaup Website Contact Form");
+      data.append("form_type", "contact");
+      data.append("submission_id", submissionId);
+      appendAttributionToFormData(data);
+
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         body: data,
       });
       const json = await res.json();
-      if (json.success) {
+      if (res.ok && json.success === true) {
         trackGAEvent("generate_lead", {
           lead_type: "contact_form",
         });
+        trackContactConversion(submissionId);
         setStatus("success");
         form.reset();
       } else {
@@ -83,6 +92,8 @@ export default function ContactPageContent() {
       }
     } catch {
       setStatus("error");
+    } finally {
+      submissionInFlight.current = false;
     }
   }
 

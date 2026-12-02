@@ -4,6 +4,10 @@ import { getAttributionEventParams } from "@/lib/attribution";
 
 export type AnalyticsEventParams = Record<string, unknown>;
 
+const GOOGLE_ADS_CONTACT_CONVERSION =
+  "AW-18607012445/D3orCPaztsMdEN30wahF";
+const sentContactConversions = new Set<string>();
+
 declare global {
   interface Window {
     gtag?: (command: "event", name: string, params: AnalyticsEventParams) => void;
@@ -39,11 +43,40 @@ export function trackGAEvent(
 ) {
   if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_GA_ID) return;
 
-  window.gtag?.("event", eventName, {
-    page_path: window.location.pathname,
-    ...getAttributionEventParams(),
-    ...params,
-  });
+  try {
+    window.gtag?.("event", eventName, {
+      page_path: window.location.pathname,
+      ...getAttributionEventParams(),
+      ...params,
+      send_to: process.env.NEXT_PUBLIC_GA_ID,
+    });
+  } catch {
+    // Optional analytics must not turn a successful form submission into an error.
+  }
+}
+
+/** Call only after Web3Forms accepts a contact enquiry, using its submission ID. */
+export function trackContactConversion(submissionId: string) {
+  const transactionId = submissionId.trim();
+  if (
+    typeof window === "undefined" ||
+    typeof window.gtag !== "function" ||
+    !transactionId ||
+    transactionId.length > 64 ||
+    sentContactConversions.has(transactionId)
+  ) {
+    return;
+  }
+
+  try {
+    window.gtag("event", "conversion", {
+      send_to: GOOGLE_ADS_CONTACT_CONVERSION,
+      transaction_id: transactionId,
+    });
+    sentContactConversions.add(transactionId);
+  } catch {
+    // A blocked or failed tracking tag must not interrupt the contact form.
+  }
 }
 
 export function trackBeginCheckout(checkout: Checkout) {

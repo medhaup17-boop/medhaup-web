@@ -320,8 +320,15 @@ if the settings record cannot be loaded.
 
 GA4 is loaded only when `NEXT_PUBLIC_GA_ID` is configured. The application
 tracks important funnel actions such as lead generation, WhatsApp and phone
-clicks, admission intent, app downloads, file downloads, checkout starts, and
-verified purchases.
+clicks, admission intent, app downloads, file downloads, and checkout starts.
+The purchase helper is reserved for a future verified-payment integration;
+the website does not confirm app payments.
+
+The existing Google tag also loads the Google Ads destination `AW-18607012445`.
+Successful contact enquiries on `/contact` send the supplied Ads conversion
+label with a unique submission ID, independently of GA4. Page visits and failed
+submissions do not count. The supplied action's **Purchase** category should be
+changed to a lead category in Google Ads.
 
 Inbound campaign attribution requires the complete core UTM set:
 
