@@ -5,21 +5,24 @@ import WhatsInside from "@/components/sections/course/WhatsInside";
 import Syllabus from "@/components/sections/course/Syllabus";
 import HowItWorks from "@/components/sections/course/HowItWorks";
 import Fees from "@/components/sections/course/Fees";
+import { ANM_GNM_EXAM, ANM_GNM_SUBJECTS } from "@/lib/anm-gnm-exam";
+import { CHAMPION_BATCH } from "@/lib/champion-batch";
+import { COURSE_DURATION_MONTHS, COURSE_PLANS, formatINR } from "@/lib/coursePricing";
+import { absoluteUrl, SITE_URL } from "@/lib/seo";
 
-const SITE_URL = "https://medhaup.com";
-const COURSE_URL = `${SITE_URL}/course`;
-const OFFICIAL_EXAM_URL = "https://wbjeeb.nic.in/anm-gnm/";
+const COURSE_URL = absoluteUrl("/course");
+const OFFICIAL_EXAM_URL = ANM_GNM_EXAM.officialUrl;
 
 const SEO_TITLE = "ANM GNM 2027 Online Course | WBJEEB Coaching | medhaup";
 
 const SEO_DESCRIPTION =
-  "Prepare for WBJEEB ANM(R) & GNM 2027 with medhaup's 12-month online course: Bengali + English classes, recordings, mock tests, PYQs, notes and doubt support.";
+  `Prepare for WBJEEB ANM(R) & GNM 2027 with medhaup's regular ${COURSE_DURATION_MONTHS}-month online course: Bengali + English classes, recordings, mock tests, PYQs and notes.`;
 
 const FAQS = [
   {
     question: "What is the medhaup ANM GNM 2027 online course?",
     answer:
-      "It is a 12-month online preparation program for students targeting the West Bengal ANM(R) & GNM entrance examination. The course combines live classes, class recordings, bilingual notes, mock tests, previous-year-question practice and doubt support in one program.",
+      `It is a regular ${COURSE_DURATION_MONTHS}-month online preparation program for students targeting the West Bengal ANM(R) & GNM entrance examination. The course combines live classes, class recordings, bilingual notes, mock tests, previous-year-question practice and doubt support in one program. The CHAMPION batch offer has a separate until-exam access period, explained on the admission page.`,
   },
   {
     question: "Is this course specifically for the WBJEEB ANM(R) & GNM exam?",
@@ -49,7 +52,12 @@ const FAQS = [
   {
     question: "What is the duration and fee of the medhaup ANM GNM course?",
     answer:
-      "The course duration is 12 months. The listed full-course fee is ₹1,800 for new students and ₹1,500 for returning medhaup students, with EMI availability shown on the course page.",
+      `The regular ${COURSE_DURATION_MONTHS}-month course costs ${formatINR(COURSE_PLANS[0].price)} for new students and ${formatINR(COURSE_PLANS[1].price)} for returning medhaup students, with EMI available. The separate CHAMPION batch offer is ${formatINR(CHAMPION_BATCH.offerPrice)}, with ${formatINR(CHAMPION_BATCH.joiningAmount)} at joining and ${formatINR(CHAMPION_BATCH.remainingAmount)} remaining under the applicable payment schedule. CHAMPION access lasts until the ANM/GNM 2027 entrance examination, subject to the platform's access policy. See admission for current offer details.`,
+  },
+  {
+    question: "Which examination year does the exam pattern on this page follow?",
+    answer:
+      `The subject counts shown here follow the official WBJEEB ${ANM_GNM_EXAM.referenceYear} information bulletin: ${ANM_GNM_EXAM.questions} questions, ${ANM_GNM_EXAM.marks} marks and ${ANM_GNM_EXAM.minutes} minutes. ${ANM_GNM_EXAM.preparationNote}`,
   },
   {
     question:
@@ -217,6 +225,7 @@ const structuredData = {
 
       provider: {
         "@type": "EducationalOrganization",
+        "@id": `${SITE_URL}/#organization`,
         name: "medhaup",
         url: SITE_URL,
       },
@@ -234,14 +243,7 @@ const structuredData = {
         "Previous year question practice",
       ],
 
-      teaches: [
-        "Life Science",
-        "Physical Science",
-        "Mathematics",
-        "Basic English",
-        "General Knowledge",
-        "Logical Reasoning",
-      ],
+      teaches: ANM_GNM_SUBJECTS.map((subject) => subject.name),
 
       audience: {
         "@type": "EducationalAudience",
@@ -252,30 +254,19 @@ const structuredData = {
       hasCourseInstance: {
         "@type": "CourseInstance",
 
-        name: "medhaup ANM GNM 2027 Online Batch",
+        name: `medhaup ANM GNM regular ${COURSE_DURATION_MONTHS}-month online course`,
 
         courseMode: "Online",
 
         inLanguage: ["bn-IN", "en-IN"],
 
-        offers: [
-          {
-            "@type": "Offer",
-            name: "New student full-course fee",
-            price: "1800",
-            priceCurrency: "INR",
-            availability: "https://schema.org/InStock",
-            url: `${SITE_URL}/admission`,
-          },
-          {
-            "@type": "Offer",
-            name: "Returning medhaup student full-course fee",
-            price: "1500",
-            priceCurrency: "INR",
-            availability: "https://schema.org/InStock",
-            url: `${SITE_URL}/admission`,
-          },
-        ],
+        offers: COURSE_PLANS.map((plan) => ({
+          "@type": "Offer",
+          name: `${plan.name} — regular ${COURSE_DURATION_MONTHS}-month course`,
+          price: plan.price,
+          priceCurrency: "INR",
+          url: absoluteUrl("/admission"),
+        })),
       },
     },
 
@@ -325,7 +316,7 @@ function CourseSeoContent() {
 
           <p className="mt-4 text-base leading-8 text-navy/70">
             Because the course is online, students can prepare from home while
-            still following a structured 12-month plan. Bengali + English
+            still following the regular {COURSE_DURATION_MONTHS}-month plan. Bengali + English
             teaching, recordings and chapter-wise material also make it easier
             to revisit difficult topics instead of depending on a single live
             explanation.

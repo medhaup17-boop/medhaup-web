@@ -9,58 +9,22 @@ import {
   Globe2,
   Puzzle,
 } from "lucide-react";
+import { ANM_GNM_EXAM, ANM_GNM_SUBJECTS } from "@/lib/anm-gnm-exam";
+import { COURSE_DURATION_MONTHS } from "@/lib/coursePricing";
 
-/* ----------------------------------------------------------------
-   Subject-level syllabus data. Question counts are approximate —
-   verify against the current official WBJEEB bulletin.
------------------------------------------------------------------ */
-
-const MAX_QUESTIONS = 25; // highest subject weightage, used to scale bars
-
-const SUBJECTS = [
-  {
-    icon: Dna,
-    name: "Life Science",
-    questions: 25,
-    covers:
-      "The highest-weightage subject — human physiology, plant & animal biology, health and disease.",
-  },
-  {
-    icon: Atom,
-    name: "Physical Science",
-    questions: 20,
-    covers:
-      "Physics and chemistry fundamentals from the WB board syllabus — concepts, not derivations.",
-  },
-  {
-    icon: Calculator,
-    name: "Mathematics",
-    questions: 15,
-    covers:
-      "Arithmetic and basic mathematics — speed and accuracy matter more than advanced theory.",
-  },
-  {
-    icon: SpellCheck,
-    name: "Basic English",
-    questions: 15,
-    covers:
-      "Grammar, vocabulary and comprehension — this section appears in English only.",
-  },
-  {
-    icon: Globe2,
-    name: "General Knowledge",
-    questions: 13,
-    covers:
-      "Static GK and awareness — high-scoring if prepared smartly, easy to lose if ignored.",
-  },
-  {
-    icon: Puzzle,
-    name: "Logical Reasoning",
-    questions: 12,
-    covers:
-      "Patterns, series and reasoning ability — pure practice territory, also English-only.",
-  },
-];
+const SUBJECT_ICONS = {
+  "life-science": Dna,
+  "physical-science": Atom,
+  mathematics: Calculator,
+  "basic-english": SpellCheck,
+  "general-knowledge": Globe2,
+  "logical-reasoning": Puzzle,
+};
+const SUBJECTS = ANM_GNM_SUBJECTS.map((subject) => ({
+  ...subject,
+  icon: SUBJECT_ICONS[subject.id],
+}));
+const MAX_QUESTIONS = Math.max(...SUBJECTS.map((subject) => subject.questions));
 
 export default function Syllabus() {
   return (
@@ -94,8 +58,20 @@ export default function Syllabus() {
             Six subjects. <span className="text-orange">One plan.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-navy/60">
-            The full WBJEEB ANM/GNM syllabus, covered subject by subject over 12
-            months — weighted by how the paper actually scores.
+            Subject coverage for the regular {COURSE_DURATION_MONTHS}-month course, with question
+            counts and marks from the {ANM_GNM_EXAM.referenceYear} WBJEEB bulletin.
+            Topic summaries below describe our preparation focus.
+          </p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-navy/60">
+            {ANM_GNM_EXAM.preparationNote}{" "}
+            <a
+              href={`${ANM_GNM_EXAM.bulletinUrl}#page=${ANM_GNM_EXAM.patternPage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-orange-dark underline underline-offset-4"
+            >
+              Official {ANM_GNM_EXAM.referenceYear} bulletin, pages 7–8
+            </a>
           </p>
         </motion.div>
 
@@ -116,10 +92,10 @@ export default function Syllabus() {
                 </span>
                 <div className="text-right">
                   <p className="font-heading text-2xl font-extrabold leading-none text-navy">
-                    ~{sub.questions}
+                    {sub.questions}
                   </p>
                   <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-navy/45">
-                    Questions
+                    Questions · {sub.marks} marks
                   </p>
                 </div>
               </div>
@@ -128,7 +104,7 @@ export default function Syllabus() {
                 {sub.name}
               </h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/65">
-                {sub.covers}
+                {sub.summary}
               </p>
 
               {/* Weightage bar */}
@@ -149,7 +125,7 @@ export default function Syllabus() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] font-medium text-navy/50">
-                  Weightage in the paper
+                  Question count relative to the largest subject
                 </p>
               </div>
             </motion.article>

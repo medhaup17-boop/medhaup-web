@@ -10,7 +10,7 @@ course, plus NORCET, RRB Nursing, JENPAS(UG), JEPBN, JEMScN and year-wise ANM, G
 learning resources, content publishing, student-success stories, and marketing
 measurement in one responsive application.
 
-**Production:** [medhaup.com](https://medhaup.com)
+**Production:** [medhaup.com](https://www.medhaup.com)
 
 This is a private company repository. It is maintained for medhaup's product,
 content, marketing, and operational workflows and is not a personal starter
@@ -23,7 +23,7 @@ project.
 | Course and admissions | Course information, current-batch availability, app-download links, callback requests, and WhatsApp-assisted admissions                                |
 | Learning resources    | Subject syllabi, full syllabus downloads, previous-year papers, current affairs, free resources, educational articles, and page-aware AI doubt support |
 | Student trust         | Gallery content and a dedicated wall of student-success photos                                                                                         |
-| Store                 | CMS-managed products with WhatsApp checkout hand-off                                                                                              |
+| Store                 | CMS-managed products with WhatsApp checkout hand-off                                                                                                   |
 | Content operations    | Authenticated admin CMS with draft/publish controls, file uploads, site settings, and collection management                                            |
 | Marketing             | GA4 funnel events, 90-day last-non-direct UTM attribution, lead-source capture, and an internal campaign-link builder                                  |
 | Search visibility     | Route metadata, canonical URLs, Open Graph images, structured data, dynamic sitemap generation, robots rules, and a web app manifest                   |
@@ -34,9 +34,9 @@ project.
 | ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | Web application  | Next.js 16 App Router, React 19, TypeScript | Server-rendered pages, client interactions, routing, metadata, and revalidation |
 | Design system    | Tailwind CSS 4, Framer Motion, Lucide React | Responsive presentation, motion, and interface icons                            |
-| Application data | Cloudflare D1                           | Published content, batches, products, site settings, and admin sessions       |
-| Authentication   | Private admin credentials and D1 sessions | Single administrator email/password login                                 |
-| File storage     | Cloudflare R2                            | Public images and downloadable PDF resources                                    |
+| Application data | Cloudflare D1                               | Published content, batches, products, site settings, and admin sessions         |
+| Authentication   | Private admin credentials and D1 sessions   | Single administrator email/password login                                       |
+| File storage     | Cloudflare R2                               | Public images and downloadable PDF resources                                    |
 | Lead delivery    | Web3Forms                                   | Contact and admission form delivery                                             |
 | Measurement      | Google Analytics 4                          | Funnel events and campaign attribution                                          |
 
@@ -44,34 +44,40 @@ Public content is loaded from D1 through a private Worker gateway. Published
 queries share a five-minute cache, invalidated after admin changes. Public pages
 retain their route revalidation settings; admin and draft reads are never cached. If a content query fails, the data layer logs the failure and
 returns an empty result; content-driven pages then show their configured
-"Coming Soon" state. Site contact settings fall back to safe defaults.
+empty-library state. Indexability checks distinguish confirmed-empty collections
+from unavailable data, so an outage alone does not add `noindex`. Site contact
+settings fall back to safe defaults.
+
+For article uploads and the GEO release order, see
+[Publishing articles](docs/blog-publishing.md) and
+[GEO rollout and content checklist](docs/geo-launch-checklist.md).
 
 ## Application routes
 
 ### Public website
 
-| Route                        | Purpose                                                                             |
-| ---------------------------- | ----------------------------------------------------------------------------------- |
-| `/`                          | Company homepage, course highlights, batches, and calls to action                   |
-| `/course`                    | Detailed ANM/GNM course information                                                 |
-| `/norcet`                    | NORCET exam pattern, subjects, syllabus, eligibility, free resources and enrolment enquiries   |
-| `/admission`                 | App-based admission and callback request flow                                       |
-| `/syllabus`                  | Subject breakdown and syllabus downloads                                            |
-| `/pyq`                       | Previous-year question papers and answer keys                                       |
-| `/resources`                 | Free study resources and downloadable material                                      |
-| `/current-affairs`           | Daily updates and monthly current-affairs PDFs                                      |
-| `/blogs` and `/blogs/[slug]` | Educational article index and article pages                                         |
-| `/store`                     | Books, notes, test series, and WhatsApp checkout                                    |
-| `/gallery`                   | Classes, toppers, and event photography                                             |
-| `/wall-of-success`           | Published student-success photos                                                    |
-| `/about`                     | Company and educator information                                                    |
-| `/contact`                   | Contact channels, enquiry form, and common questions                                |
+| Route                        | Purpose                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                          | Company homepage, course highlights, batches, and calls to action                            |
+| `/course`                    | Detailed ANM/GNM course information                                                          |
+| `/norcet`                    | NORCET exam pattern, subjects, syllabus, eligibility, free resources and enrolment enquiries |
+| `/admission`                 | App-based admission and callback request flow                                                |
+| `/syllabus`                  | Subject breakdown and syllabus downloads                                                     |
+| `/pyq`                       | Previous-year question papers and answer keys                                                |
+| `/resources`                 | Free study resources and downloadable material                                               |
+| `/current-affairs`           | Daily updates and monthly current-affairs PDFs                                               |
+| `/blogs` and `/blogs/[slug]` | Educational article index and article pages                                                  |
+| `/store`                     | Books, notes, test series, and WhatsApp checkout                                             |
+| `/gallery`                   | Classes, toppers, and event photography                                                      |
+| `/wall-of-success`           | Published student-success photos                                                             |
+| `/about`                     | Company and educator information                                                             |
+| `/contact`                   | Contact channels, enquiry form, and common questions                                         |
 
 ### Internal administration
 
 | Route                    | Purpose                                                                 |
 | ------------------------ | ----------------------------------------------------------------------- |
-| `/admin/login`           | Single administrator email/password login                                     |
+| `/admin/login`           | Single administrator email/password login                               |
 | `/admin`                 | Publishing dashboard and collection status                              |
 | `/admin/[collection]`    | Create, edit, publish, unpublish, upload, and delete collection records |
 | `/admin/settings`        | Company contact details and social-channel settings                     |
@@ -166,25 +172,25 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Environment variables
 
-| Variable                        | Required | Purpose                                                                                     |
-| ------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` | For admin | Private single-admin credentials generated by `npm run admin:setup`; never use `NEXT_PUBLIC_` |
-| `D1_GATEWAY_URL`, `D1_GATEWAY_SECRET` | For content and admin | Private Worker `/query` URL and shared server secret |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | For uploads | Server-only R2 S3 credentials |
-| `R2_STAGING_BUCKET`, `R2_PUBLIC_BUCKET` | For uploads | Separate private staging and public media buckets |
-| `NEXT_PUBLIC_R2_PUBLIC_URL` | For media | Public assets HTTPS custom domain; set at build time |
-| `NEXT_PUBLIC_GA_ID`             | No       | Enables Google Analytics and the custom funnel-event layer                                  |
-| `NEXT_PUBLIC_APP_STORE_URL`     | No       | Enables the Apple App Store action on the admission page                                    |
-| `AI_FEATURE_ENABLED`            | No       | Enables the page-aware AI UI when the provider key is configured; disabled by default       |
-| `GEMINI_API_KEY`                | For AI   | Private Google AI Studio API key, used only on the server; never prefix with `NEXT_PUBLIC_` |
-| `GEMINI_MODEL`                  | No       | Gemini model ID; defaults to `gemini-3.5-flash-lite`                                         |
-| `TAVILY_API_KEY`                | For search | Private Tavily API key; ordinary chat works without it; never prefix with `NEXT_PUBLIC_` |
-| `AI_MAX_OUTPUT_TOKENS`          | No       | Maximum generated tokens per answer; defaults to `1536`, bounded to `128`–`4096`            |
-| `AI_REQUEST_TIMEOUT_MS`         | No       | Combined search and answer timeout in milliseconds; defaults to `30000`                    |
-| `AI_MAX_MESSAGE_CHARS`          | No       | Maximum student-question length; defaults to `1200`                                         |
-| `AI_MAX_CONTEXT_CHARS`          | No       | Maximum trusted page-context length; defaults to `6500`                                     |
-| `AI_RATE_LIMIT_REQUESTS`        | No       | Requests allowed per client IP, server instance, and window; defaults to `8`                |
-| `AI_RATE_LIMIT_WINDOW_MS`       | No       | Rate-limit window in milliseconds; defaults to 24 hours                                     |
+| Variable                                                     | Required              | Purpose                                                                                       |
+| ------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------- |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` | For admin             | Private single-admin credentials generated by `npm run admin:setup`; never use `NEXT_PUBLIC_` |
+| `D1_GATEWAY_URL`, `D1_GATEWAY_SECRET`                        | For content and admin | Private Worker `/query` URL and shared server secret                                          |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`  | For uploads           | Server-only R2 S3 credentials                                                                 |
+| `R2_STAGING_BUCKET`, `R2_PUBLIC_BUCKET`                      | For uploads           | Separate private staging and public media buckets                                             |
+| `NEXT_PUBLIC_R2_PUBLIC_URL`                                  | For media             | Public assets HTTPS custom domain; set at build time                                          |
+| `NEXT_PUBLIC_GA_ID`                                          | No                    | Enables Google Analytics and the custom funnel-event layer                                    |
+| `NEXT_PUBLIC_APP_STORE_URL`                                  | No                    | Enables the Apple App Store action on the admission page                                      |
+| `AI_FEATURE_ENABLED`                                         | No                    | Enables the page-aware AI UI when the provider key is configured; disabled by default         |
+| `GEMINI_API_KEY`                                             | For AI                | Private Google AI Studio API key, used only on the server; never prefix with `NEXT_PUBLIC_`   |
+| `GEMINI_MODEL`                                               | No                    | Gemini model ID; defaults to `gemini-3.5-flash-lite`                                          |
+| `TAVILY_API_KEY`                                             | For search            | Private Tavily API key; ordinary chat works without it; never prefix with `NEXT_PUBLIC_`      |
+| `AI_MAX_OUTPUT_TOKENS`                                       | No                    | Maximum generated tokens per answer; defaults to `1536`, bounded to `128`–`4096`              |
+| `AI_REQUEST_TIMEOUT_MS`                                      | No                    | Combined search and answer timeout in milliseconds; defaults to `30000`                       |
+| `AI_MAX_MESSAGE_CHARS`                                       | No                    | Maximum student-question length; defaults to `1200`                                           |
+| `AI_MAX_CONTEXT_CHARS`                                       | No                    | Maximum trusted page-context length; defaults to `6500`                                       |
+| `AI_RATE_LIMIT_REQUESTS`                                     | No                    | Requests allowed per client IP, server instance, and window; defaults to `8`                  |
+| `AI_RATE_LIMIT_WINDOW_MS`                                    | No                    | Rate-limit window in milliseconds; defaults to 24 hours                                       |
 
 All `NEXT_PUBLIC_*` values are visible to browsers and are embedded at build
 time. Never place service-role keys, database passwords, or other private
@@ -371,14 +377,14 @@ npx tsc --noEmit
 npm run build
 ```
 
-| Command            | Purpose                                      |
-| ------------------ | -------------------------------------------- |
-| `npm run dev`      | Start the local Turbopack development server |
+| Command               | Purpose                                                     |
+| --------------------- | ----------------------------------------------------------- |
+| `npm run dev`         | Start the local Turbopack development server                |
 | `npm run admin:setup` | Configure private admin credentials and Vercel import files |
-| `npm run lint`     | Run the repository ESLint rules              |
-| `npx tsc --noEmit` | Perform strict TypeScript validation         |
-| `npm run build`    | Create the optimized production build        |
-| `npm run start`    | Serve a completed production build           |
+| `npm run lint`        | Run the repository ESLint rules                             |
+| `npx tsc --noEmit`    | Perform strict TypeScript validation                        |
+| `npm run build`       | Create the optimized production build                       |
+| `npm run start`       | Serve a completed production build                          |
 
 Run `node --test scripts/ai-gemini.test.mjs` for the Gemini adapter and route
 regression checks, and `node --test scripts/norcet.test.mjs` for the NORCET
@@ -397,8 +403,10 @@ Before a production release:
 1. Configure all required environment variables in Vercel, including the three
    private admin variables from `.env.vercel.auth`, and redeploy after changes.
 2. Run lint, type-check, and the production build.
-3. Apply `0002_admin_auth.sql` through `npm run db:migrate:remote`, redeploy the
-   updated Worker, and verify admin login/logout, Worker authentication, and R2
+3. Apply pending D1 migrations through `npm run db:migrate:remote` before building
+   and deploying application code that needs them. This includes
+   `0002_admin_auth.sql` and `0003_article_metadata.sql`. Redeploy the Worker when
+   its code changes, and verify admin login/logout, Worker authentication, and R2
    bucket access. Remove old Clerk environment variables when upgrading.
 4. Smoke-test public content, authentication, uploads, both lead forms, and
    WhatsApp/app links.

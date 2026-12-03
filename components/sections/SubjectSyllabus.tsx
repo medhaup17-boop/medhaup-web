@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
   Dna,
   FlaskConical,
@@ -57,16 +58,24 @@ export default function SubjectSyllabus({ subjects }: SubjectSyllabusProps) {
           className="mb-14 max-w-2xl"
         >
           <span className="inline-block rounded-full border border-navy/15 bg-navy/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-            Subject-Wise Syllabus
+            Published Subject Guides
           </span>
           <h2 className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
-            Know exactly what to study —{" "}
+            Explore your study guides —{" "}
             <span className="text-orange">subject by subject</span>
           </h2>
           <p className="mt-4 text-navy/65">
-            Download the syllabus for each of the six subjects, free — know what
-            to study and what to skip before you open a single book.
+            Browse the subject guides published by medhaup, with PDF downloads
+            where available. Counts are publisher-supplied references; check
+            each guide for its source and year. They are not verified 2027 exam
+            weightages.
           </p>
+          <Link
+            href="/course#syllabus"
+            className="mt-3 inline-flex text-sm font-semibold text-orange-dark underline underline-offset-4"
+          >
+            See the sourced 2026 exam reference and 2027 bulletin note
+          </Link>
         </motion.div>
 
         {/* ---------- Subject cards ---------- */}
@@ -87,7 +96,7 @@ export default function SubjectSyllabus({ subjects }: SubjectSyllabusProps) {
                     <Icon size={22} />
                   </span>
                   <span className="rounded-full bg-navy/5 px-3 py-1 text-xs font-bold text-navy/70">
-                    ~{subject.questions} questions
+                    {subject.questions} reference questions
                   </span>
                 </div>
 
@@ -126,7 +135,7 @@ export default function SubjectSyllabus({ subjects }: SubjectSyllabusProps) {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mt-8 text-center text-sm text-navy/50"
         >
-          All PDFs are free — no sign-up needed.
+          Download links appear only where a PDF has been published.
         </motion.p>
       </div>
     </section>

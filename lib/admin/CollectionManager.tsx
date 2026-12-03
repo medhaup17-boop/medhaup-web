@@ -17,6 +17,13 @@ import { adminRequest, collectionPath, uploadAsset } from "@/lib/admin/api";
 import type { Collection, Field } from "@/lib/admin/collections";
 import { formatFileSize, validatePdfUpload } from "@/lib/admin/uploads";
 import { useCollectionRows } from "@/lib/admin/useCollectionRows";
+import MarkdownContent from "@/components/ui/MarkdownContent";
+import {
+  getArticleExcerpt,
+  getArticlePublishingWarnings,
+  getArticleReadMins,
+  resolveArticleLanguage,
+} from "@/lib/article-content";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -136,6 +143,10 @@ export default function CollectionManager({
       String(working.title ?? "").trim()
     ) {
       working.slug = slugify(String(working.title));
+    }
+    if (collection.slug === "blogs" && !String(working.slug ?? "").trim()) {
+      setError("Enter a short URL slug using English letters, numbers and hyphens. Bengali article titles can keep their original language.");
+      return;
     }
     for (const f of collection.fields) {
       if (
@@ -449,6 +460,16 @@ export default function CollectionManager({
                     />
                   )}
 
+                  {collection.slug === "blogs" && f.name === "content" && (
+                    <BlogContentPreview
+                      content={String(form.content ?? "")}
+                      title={String(form.title ?? "")}
+                      excerpt={String(form.excerpt ?? "")}
+                      readMins={Number(form.read_mins)}
+                      language={String(form.language ?? "")}
+                    />
+                  )}
+
                   {f.type === "tags" && (
                     <input
                       id={`field-${f.name}`}
@@ -601,6 +622,52 @@ export default function CollectionManager({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function BlogContentPreview({
+  content,
+  title,
+  excerpt,
+  readMins,
+  language,
+}: {
+  content: string;
+  title: string;
+  excerpt: string;
+  readMins: number;
+  language: string;
+}) {
+  const warnings = getArticlePublishingWarnings(content);
+  const previewExcerpt = getArticleExcerpt(content, excerpt);
+  const readingMinutes = getArticleReadMins(content, readMins);
+  const articleLanguage = resolveArticleLanguage(language, content);
+  return (
+    <div className="mt-3 space-y-3">
+      <details className="rounded-xl border border-navy/10 bg-cream p-3 text-sm text-navy/75">
+        <summary className="cursor-pointer font-semibold text-navy">Formatting guide</summary>
+        <p className="mt-3">The title above is the article heading. In the body, use <code>## Section heading</code> and <code>### Subheading</code>. Put a blank line between paragraphs.</p>
+        <p className="mt-2">Use <code>- List item</code>, <code>1. First step</code>, <code>**important text**</code>, and <code>[Official notice](https://…)</code>. Markdown tables are supported. Pasted line breaks are preserved; plain text is never automatically turned into headings or tables.</p>
+        <p className="mt-2">Leave the excerpt or reading time empty to calculate it from the article when saving. Choose the article’s language and add author/reviewer details only when they are known.</p>
+      </details>
+      {warnings.length > 0 && (
+        <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Before publishing</p>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            {warnings.map((message) => <li key={message}>{message}</li>)}
+          </ul>
+        </div>
+      )}
+      <details className="rounded-xl border border-navy/15 bg-white p-4" open>
+        <summary className="cursor-pointer text-sm font-semibold text-navy">Live article preview</summary>
+        <article lang={typeof articleLanguage === "string" ? articleLanguage : undefined} className="mt-4 min-w-0 overflow-hidden">
+          {title && <h3 className="font-heading text-xl font-bold text-navy">{title}</h3>}
+          {readingMinutes > 0 && <p className="mt-2 text-xs text-navy/55">{readingMinutes} min read · {Array.isArray(articleLanguage) ? "Bengali + English" : articleLanguage === "bn-IN" ? "Bengali" : "English"}</p>}
+          {previewExcerpt && <p className="mt-3 text-sm leading-relaxed text-navy/65">{previewExcerpt}</p>}
+          {content.trim() ? <div className="mt-5"><MarkdownContent content={content} /></div> : <p className="mt-3 text-sm text-navy/50">Write or paste your article above to preview it here.</p>}
+        </article>
+      </details>
     </div>
   );
 }

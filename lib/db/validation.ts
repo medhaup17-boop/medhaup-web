@@ -1,6 +1,7 @@
 import { COLLECTIONS, type Collection, type Field } from "../admin/collections";
 import { SITE_DEFAULTS, type SiteSettings } from "../settings";
 import type { D1Value } from "../cloudflare/d1";
+import { getArticleExcerpt, getArticleReadMins } from "../article-content";
 
 export type DbRow = Record<string, unknown>;
 export class ValidationError extends Error {
@@ -64,7 +65,7 @@ function fieldValue(field: Field, value: unknown): D1Value {
   }
   if (value === null && !field.required) {
     if (["cover", "answer_key_url"].includes(field.name)) return null;
-    if (field.type === "date") return new Date().toISOString().slice(0, 10);
+    if (field.type === "date") return field.name === "reviewed_date" ? "" : new Date().toISOString().slice(0, 10);
     if (field.type === "select") return field.options?.[0] ?? "";
     return "";
   }
@@ -75,9 +76,11 @@ function fieldValue(field: Field, value: unknown): D1Value {
   if (field.required && !text) return fail("is required.");
   if (field.type === "select" && !field.options?.includes(text)) return fail("choose one of the available options.");
   if (field.type === "date") {
+    if (!text && field.name === "reviewed_date") return "";
     if (!text && !field.required) return new Date().toISOString().slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || !Number.isFinite(Date.parse(text)) || new Date(text).toISOString().slice(0, 10) !== text) return fail("must be a valid date.");
   }
+  if (["author_url", "reviewer_url"].includes(field.name) && text && (!text.startsWith("https://") || !validAssetUrl(text))) return fail("must be a valid HTTPS profile URL.");
   if (["file", "image"].includes(field.type) && text && !validAssetUrl(text)) return fail("must be a valid HTTPS asset URL.");
   if (["slug", "sid"].includes(field.name) && !validSlug(text)) return fail("use lowercase letters, numbers and single hyphens.");
   return text || (["cover", "answer_key_url"].includes(field.name) ? null : "");
@@ -95,6 +98,10 @@ export function validatePayload(collection: Collection, input: unknown, creating
   for (const field of fields) {
     if (Object.hasOwn(values, field.name)) payload[field.name] = fieldValue(field, values[field.name]);
     else if (creating && field.required) throw new ValidationError(`${field.label} is required.`);
+  }
+  if (collection.table === "blog_posts" && typeof payload.content === "string" && payload.content.trim()) {
+    if (!payload.excerpt && (creating || Object.hasOwn(payload, "excerpt"))) payload.excerpt = getArticleExcerpt(payload.content);
+    if (!payload.read_mins && (creating || Object.hasOwn(payload, "read_mins"))) payload.read_mins = getArticleReadMins(payload.content);
   }
   if (!Object.keys(payload).length) throw new ValidationError("No fields were provided.");
   return payload;

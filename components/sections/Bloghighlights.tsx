@@ -53,9 +53,9 @@ function Meta({ post, light = false }: { post: BlogPost; light?: boolean }) {
       }`}
     >
       <span>{formatDate(post.date)}</span>
-      <span className="flex items-center gap-1">
+      {post.readMins > 0 && <span className="flex items-center gap-1">
         <Clock size={12} /> {post.readMins} min read
-      </span>
+      </span>}
     </div>
   );
 }

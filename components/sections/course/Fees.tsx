@@ -11,12 +11,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import clsx from "clsx";
-import { COURSE_PLANS as PLANS } from "@/lib/coursePricing";
+import { COURSE_DURATION_MONTHS, COURSE_PLANS as PLANS, formatINR } from "@/lib/coursePricing";
+import { CHAMPION_BATCH } from "@/lib/champion-batch";
 
 /* ---------------- Data ---------------- */
 
 const INCLUDED = [
-  "12 months of live classes (Mon–Sat)",
+  `${COURSE_DURATION_MONTHS} months of live classes (Mon–Sat)`,
   "All class recordings",
   "Weekly mock tests, full exam pattern",
   "Bilingual chapter-wise notes",
@@ -57,15 +58,15 @@ export default function Fees() {
           className="mb-12 text-center"
         >
           <span className="inline-block rounded-full border border-orange/40 bg-orange/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-orange">
-            Course Fees
+            Regular Course Fees
           </span>
           <h2 className="font-heading mt-4 text-3xl font-extrabold text-white sm:text-4xl">
             One year of preparation.{" "}
             <span className="text-orange">Less than ₹5 a day.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-white/60">
-            Transparent pricing, no hidden charges — the fee you see is the fee
-            you pay for the full 12 months.
+            These are the regular {COURSE_DURATION_MONTHS}-month ANM/GNM course
+            plans. The CHAMPION batch offer below has its own price and access period.
           </p>
         </motion.div>
 
@@ -136,7 +137,7 @@ export default function Fees() {
                       plan.highlight ? "text-navy/60" : "text-white/60",
                     )}
                   >
-                    / 12 months
+                    / {COURSE_DURATION_MONTHS} months
                   </p>
                   <p className="text-xs font-bold text-orange">
                     ≈ ₹{plan.monthly}/month
@@ -169,7 +170,7 @@ export default function Fees() {
                     : "border-2 border-white/25 text-white hover:border-white hover:bg-white/10",
                 )}
               >
-                Take Admission
+                Ask About This Plan
                 <ArrowRight
                   size={18}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -177,6 +178,21 @@ export default function Fees() {
               </Link>
             </motion.article>
           ))}
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-orange/40 bg-orange/10 p-6 text-white">
+          <h3 className="font-heading text-lg font-bold">{CHAMPION_BATCH.name} offer</h3>
+          <p className="mt-2 text-sm leading-relaxed text-white/80">
+            {formatINR(CHAMPION_BATCH.offerPrice)} total (listed regular batch price
+            {" "}{formatINR(CHAMPION_BATCH.regularPrice)}). Join with
+            {" "}{formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining
+            {" "}{formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable
+            payment schedule. Access lasts until the ANM/GNM 2027 entrance
+            examination, subject to the platform&apos;s access policy.
+          </p>
+          <Link href="/admission" className="mt-3 inline-flex font-semibold text-orange underline underline-offset-4">
+            View current batch offer and admission details →
+          </Link>
         </div>
 
         {/* Shared inclusions */}
@@ -188,7 +204,7 @@ export default function Fees() {
           className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-7 backdrop-blur-sm sm:p-8"
         >
           <p className="font-heading text-sm font-bold uppercase tracking-widest text-white/50">
-            Both plans include everything
+            Both regular plans include
           </p>
           <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map((item) => (

@@ -113,9 +113,9 @@ export default function BlogsContent({ posts }: { posts: BlogPost[] }) {
                 </p>
                 <div className="mt-5 flex items-center gap-4 text-xs text-navy/50 sm:text-sm">
                   <span>{formatDate(featured.date)}</span>
-                  <span className="flex items-center gap-1">
+                  {featured.readMins > 0 && <span className="flex items-center gap-1">
                     <Clock size={13} /> {featured.readMins} min read
-                  </span>
+                  </span>}
                 </div>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-orange">
                   Read article
@@ -181,9 +181,9 @@ export default function BlogsContent({ posts }: { posts: BlogPost[] }) {
                         </p>
                         <div className="mt-4 flex items-center justify-between border-t border-navy/5 pt-3.5 text-xs text-navy/45">
                           <span>{formatDate(post.date)}</span>
-                          <span className="flex items-center gap-1">
+                          {post.readMins > 0 && <span className="flex items-center gap-1">
                             <Clock size={12} /> {post.readMins} min
-                          </span>
+                          </span>}
                         </div>
                       </div>
                     </Link>

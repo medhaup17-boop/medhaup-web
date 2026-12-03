@@ -13,7 +13,7 @@ import {
   DEFAULT_TITLE,
   SITE_NAME,
   SITE_URL,
-  siteSchema,
+  createSiteSchema,
 } from "@/lib/seo";
 import "./globals.css";
 
@@ -64,7 +64,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    alternateLocale: ["bn_IN"],
     url: "/",
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
@@ -131,7 +130,7 @@ export default async function RootLayout({
       <body
         className={`${jakarta.variable} ${inter.variable} font-sans antialiased`}
       >
-        <JsonLd data={siteSchema} />
+        <JsonLd data={createSiteSchema(settings)} />
         <SiteProvider settings={settings}>
           <SiteChrome aiEnabled={aiEnabled}>
             {children}

@@ -1,5 +1,5 @@
 import { FileText, Download, KeyRound, Sparkles } from "lucide-react";
-import { getPYQs } from "@/lib/data";
+import { getPYQs, hasPublishedContent } from "@/lib/data";
 import { getFileDownloadUrl } from "@/lib/downloads";
 import ComingSoon from "@/components/ui/ComingSoon";
 import JsonLd from "@/components/seo/JsonLd";
@@ -11,17 +11,21 @@ const title = "ANM/GNM Previous Year Question Papers (PYQ)";
 const description =
   "Download WBJEEB ANM/GNM previous year question papers and answer keys as free PDFs. Practise real papers without login or payment.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/pyq",
-  keywords: [
-    "ANM GNM previous year question paper",
-    "ANM GNM PYQ PDF",
-    "WBJEEB ANM GNM answer key",
-    "ANM GNM question paper download",
-  ],
-});
+export async function generateMetadata() {
+  const hasContent = await hasPublishedContent("pyqs");
+  return createPageMetadata({
+    title,
+    description: hasContent === false ? "No previous-year question papers are currently published in the medhaup library." : description,
+    index: hasContent !== false,
+    path: "/pyq",
+    keywords: [
+      "ANM GNM previous year question paper",
+      "ANM GNM PYQ PDF",
+      "WBJEEB ANM GNM answer key",
+      "ANM GNM question paper download",
+    ],
+  });
+}
 
 export default async function PYQPage() {
   const papers = await getPYQs(); // already sorted by year, newest first
@@ -52,7 +56,7 @@ export default async function PYQPage() {
           url: paper.paperUrl.startsWith("http")
             ? paper.paperUrl
             : absoluteUrl(paper.paperUrl),
-          provider: { "@id": "https://medhaup.com/#organization" },
+          provider: { "@id": absoluteUrl("/#organization") },
         },
       })),
     },
@@ -61,10 +65,10 @@ export default async function PYQPage() {
   if (papers.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="Previous Year Papers"
-          message="We're compiling the official WBJEEB papers with answer keys. Almost ready — message us on WhatsApp to get them the day they drop."
+          message="No question papers are currently published in this library. Contact us if you need help finding exam resources."
         />
       </>
     );

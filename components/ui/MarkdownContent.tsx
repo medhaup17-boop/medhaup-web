@@ -22,7 +22,9 @@ export default function MarkdownContent({ content }: { content: string }) {
               {children}
             </h3>
           ),
-          p: ({ children }) => <p className="mt-5">{children}</p>,
+          // Preserve deliberate line breaks in pasted text without guessing
+          // which lines were intended to be headings, lists or table rows.
+          p: ({ children }) => <p className="mt-5 whitespace-pre-line">{children}</p>,
           ul: ({ children }) => (
             <ul className="mt-5 list-disc space-y-2 pl-5 marker:text-orange">
               {children}
@@ -33,15 +35,15 @@ export default function MarkdownContent({ content }: { content: string }) {
               {children}
             </ol>
           ),
-          li: ({ children }) => <li className="pl-1">{children}</li>,
+          li: ({ children }) => <li className="whitespace-pre-line pl-1">{children}</li>,
           strong: ({ children }) => (
             <strong className="font-bold text-navy">{children}</strong>
           ),
           a: ({ href, children }) => (
             <a
               href={href}
-              target={href?.startsWith("/") ? undefined : "_blank"}
-              rel="noopener noreferrer"
+              target={href?.startsWith("http") ? "_blank" : undefined}
+              rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
               className="font-semibold text-orange underline decoration-orange/40 underline-offset-2 hover:decoration-orange"
             >
               {children}

@@ -1,4 +1,4 @@
-import { getProducts } from "@/lib/data";
+import { getProducts, hasPublishedContent } from "@/lib/data";
 import ComingSoon from "@/components/ui/ComingSoon";
 import StoreContent from "@/components/sections/store/StoreContent";
 import JsonLd from "@/components/seo/JsonLd";
@@ -10,17 +10,21 @@ const title = "ANM/GNM Books, Notes & Mock Test Store";
 const description =
   "Shop medhaup ANM/GNM preparation books, printed chapter notes and mock test series. Order study materials for delivery across West Bengal.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/store",
-  keywords: [
-    "ANM GNM books",
-    "ANM GNM printed notes",
-    "ANM GNM mock test series",
-    "ANM GNM study material store",
-  ],
-});
+export async function generateMetadata() {
+  const hasContent = await hasPublishedContent("products");
+  return createPageMetadata({
+    title,
+    description: hasContent === false ? "No products are currently listed in the medhaup store." : description,
+    index: hasContent !== false,
+    path: "/store",
+    keywords: [
+      "ANM GNM books",
+      "ANM GNM printed notes",
+      "ANM GNM mock test series",
+      "ANM GNM study material store",
+    ],
+  });
+}
 
 export default async function StorePage() {
   const products = await getProducts();
@@ -47,7 +51,7 @@ export default async function StorePage() {
           image: product.image.startsWith("http")
             ? product.image
             : absoluteUrl(product.image),
-          brand: { "@id": "https://medhaup.com/#organization" },
+          brand: { "@id": absoluteUrl("/#organization") },
           offers: {
             "@type": "Offer",
             url: absoluteUrl("/store"),
@@ -65,10 +69,10 @@ export default async function StorePage() {
   if (products.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="The medhaup Store"
-          message="Books, printed notes and test series are being stocked right now. Message us on WhatsApp and we'll tell you the moment they're available."
+          message="No products are currently listed. Contact us for information about study materials."
         />
       </>
     );

@@ -1,9 +1,14 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { isDatabaseConfigured } from "./cloudflare/d1";
-import { getPublishedPost, getSettings, listPublishedRows } from "./db/repository";
+import {
+  getPublishedPost,
+  getSettings,
+  listPublishedRows,
+} from "./db/repository";
 import { SITE_DEFAULTS, type SiteSettings } from "./settings";
 import type { SuccessAspect, SuccessStory } from "./successStories";
+import { getArticleExcerpt, getArticleReadMins } from "./article-content";
 
 export { waChatUrl } from "./settings";
 export type { SiteSettings };
@@ -27,9 +32,22 @@ const PUBLIC_PAGE_SIZE = 10;
 const readPublishedPage = unstable_cache(
   async (table: string, offset: number) =>
     listPublishedRows(table, { limit: PUBLIC_PAGE_SIZE, offset }),
-  ["d1-published-content-page-v2"],
+  ["d1-published-content-page-v3"],
   { revalidate: 300, tags: ["content"] },
 );
+
+/** Unknown availability must not turn a temporary CMS failure into a noindex. */
+export async function hasPublishedContent(
+  table: string,
+): Promise<boolean | null> {
+  if (!isDatabaseConfigured()) return null;
+  try {
+    return (await readPublishedPage(table, 0)).length > 0;
+  } catch {
+    console.error(`[data] Could not check published ${table}.`);
+    return null;
+  }
+}
 
 async function fetchPublished<T>(table: string): Promise<T[]> {
   if (!isDatabaseConfigured()) return [];
@@ -40,8 +58,10 @@ async function fetchPublished<T>(table: string): Promise<T[]> {
       rows.push(...page.map((row) => toCamel<T>(row)));
       if (page.length < PUBLIC_PAGE_SIZE) return rows;
     }
+  } catch {
+    console.error(`[data] Could not load published ${table}.`);
+    return [];
   }
-  catch { console.error(`[data] Could not load published ${table}.`); return []; }
 }
 
 /* ---------- Types (camelCase mirrors of the tables) ---------- */
@@ -68,7 +88,22 @@ export type BlogPost = {
   date: string;
   readMins: number;
   tags: string[];
+  authorName?: string;
+  authorUrl?: string;
+  reviewerName?: string;
+  reviewerUrl?: string;
+  reviewedDate?: string;
+  language?: string;
+  updatedAt?: string;
 };
+
+function normalizePost(post: BlogPost): BlogPost {
+  return {
+    ...post,
+    excerpt: getArticleExcerpt(post.content, post.excerpt) || post.title,
+    readMins: getArticleReadMins(post.content, post.readMins),
+  };
+}
 
 export type PYQ = {
   id: string;
@@ -175,17 +210,20 @@ const isValidPublicSlug = (slug: string) =>
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
 
 /* ---------- Fetchers (published rows only) ---------- */
-export const getProducts = () =>
-  fetchPublished<Product>("products");
+export const getProducts = () => fetchPublished<Product>("products");
 export const getPosts = async () =>
-  (await fetchPublished<BlogPost>("blog_posts")).filter((post) =>
-    isValidPublicSlug(post.slug),
-  );
+  (await fetchPublished<BlogPost>("blog_posts"))
+    .filter((post) => isValidPublicSlug(post.slug))
+    .map(normalizePost);
 export const getPYQs = () => fetchPublished<PYQ>("pyqs");
-export const getGallery = () =>
-  fetchPublished<GalleryItem>("gallery_items");
+export const getGallery = () => fetchPublished<GalleryItem>("gallery_items");
 export async function getSuccessPhotos(): Promise<SuccessStory[]> {
-  const rows = await fetchPublished<{ id: string; src: string; alt: string; aspect: string }>("success_photos");
+  const rows = await fetchPublished<{
+    id: string;
+    src: string;
+    alt: string;
+    aspect: string;
+  }>("success_photos");
   return rows.map((row) => {
     const aspect: SuccessAspect =
       row.aspect === "wide" || row.aspect === "square" ? row.aspect : "tall";
@@ -202,8 +240,7 @@ export const getMonthlyCA = () =>
   fetchPublished<MonthlyCA>("current_affairs_monthly");
 export const getDailyCA = () =>
   fetchPublished<DailyCA>("current_affairs_daily");
-export const getResources = () =>
-  fetchPublished<Resource>("resources");
+export const getResources = () => fetchPublished<Resource>("resources");
 export const getSubjects = () =>
   fetchPublished<SubjectSyllabus>("syllabus_subjects");
 export const getSyllabusDownloads = () =>
@@ -212,13 +249,17 @@ export const getNorcetResources = () =>
   fetchPublished<NorcetResource>("norcet_resources");
 export const getBatches = () => fetchPublished<Batch>("batches");
 
-const readPostBySlug = unstable_cache(getPublishedPost, ["d1-published-post-v1"], { revalidate: 300, tags: ["content"] });
+const readPostBySlug = unstable_cache(
+  getPublishedPost,
+  ["d1-published-post-v2"],
+  { revalidate: 300, tags: ["content"] },
+);
 export const getPostBySlug = cache(
   async (slug: string): Promise<BlogPost | null> => {
     if (!isValidPublicSlug(slug) || !isDatabaseConfigured()) return null;
     try {
       const row = await readPostBySlug(slug);
-      return row ? toCamel<BlogPost>(row) : null;
+      return row ? normalizePost(toCamel<BlogPost>(row)) : null;
     } catch {
       console.error("[data] Could not load the published article.");
       return null;
@@ -227,11 +268,15 @@ export const getPostBySlug = cache(
 );
 
 /* ---------- Site settings, merged over safe defaults ---------- */
-const readSettings = unstable_cache(getSettings, ["d1-public-settings-v1"], { revalidate: 300, tags: ["content"] });
+const readSettings = unstable_cache(getSettings, ["d1-public-settings-v1"], {
+  revalidate: 300,
+  tags: ["content"],
+});
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!isDatabaseConfigured()) return SITE_DEFAULTS;
-  try { return { ...SITE_DEFAULTS, ...await readSettings() }; }
-  catch {
+  try {
+    return { ...SITE_DEFAULTS, ...(await readSettings()) };
+  } catch {
     console.error("[data] Could not load site settings.");
     return SITE_DEFAULTS;
   }

@@ -44,10 +44,8 @@ const paper = {
   language: "Bengali + English",
   description: "Question paper",
   fileSize: "2.4 MB",
-  paperUrl:
-    "https://assets.example.com/files/pyq/paper.pdf",
-  answerKeyUrl:
-    "https://assets.example.com/files/pyq/key.pdf",
+  paperUrl: "https://assets.example.com/files/pyq/paper.pdf",
+  answerKeyUrl: "https://assets.example.com/files/pyq/key.pdf",
   isNew: false,
 };
 
@@ -64,10 +62,7 @@ test("R2 PDF links preserve object URLs, signatures and filename encoding", () =
   const external = "https://example.org/paper.pdf?signature=keep-me";
   assert.equal(downloads.getFileDownloadUrl(external), external);
   const encoded = paper.paperUrl.replace("paper.pdf", "paper%20one.pdf");
-  assert.match(
-    downloads.getFileDownloadUrl(encoded),
-    /paper%20one\.pdf$/,
-  );
+  assert.match(downloads.getFileDownloadUrl(encoded), /paper%20one\.pdf$/);
 });
 
 test("PDF uploads accept real headers even when the browser omits MIME metadata", async () => {
@@ -99,8 +94,14 @@ test("published records supply card titles, metadata, PDFs, and optional answer 
   );
   assert.match(html, /ANM GNM 2025 — Set B/);
   assert.match(html, /2\.4 MB/);
-  assert.match(html, /href="https:\/\/assets\.example\.com\/files\/pyq\/paper\.pdf"/);
-  assert.match(html, /href="https:\/\/assets\.example\.com\/files\/pyq\/key\.pdf"/);
+  assert.match(
+    html,
+    /href="https:\/\/assets\.example\.com\/files\/pyq\/paper\.pdf"/,
+  );
+  assert.match(
+    html,
+    /href="https:\/\/assets\.example\.com\/files\/pyq\/key\.pdf"/,
+  );
   assert.doesNotMatch(html, /PDF coming soon/);
   const withoutKey = renderToStaticMarkup(
     createElement(PreviousYearPapers, {
@@ -122,16 +123,25 @@ test("the public D1 paper query excludes drafts and orders by descending year", 
   const calls = [];
   const settings = loadTs("../lib/settings.ts");
   const collections = loadTs("../lib/admin/collections.ts");
+  const articleContent = loadTs("../lib/article-content.ts");
   const validation = loadTs("../lib/db/validation.ts", {
     "../admin/collections": collections,
     "../settings": settings,
+    "../article-content": articleContent,
   });
   const repository = loadTs("../lib/db/repository.ts", {
     "server-only": {},
     "../cloudflare/d1": {
       d1Query: async (sql, params) => {
         calls.push({ sql, params });
-        return [{ id: "published", year: 2025, paper_url: paper.paperUrl, published: 1 }];
+        return [
+          {
+            id: "published",
+            year: 2025,
+            paper_url: paper.paperUrl,
+            published: 1,
+          },
+        ];
       },
     },
     "../admin/collections": collections,
@@ -141,12 +151,16 @@ test("the public D1 paper query excludes drafts and orders by descending year", 
     "next/cache": { unstable_cache: (fn) => fn },
     "./batches": {},
     "./settings": settings,
+    "./article-content": articleContent,
     "./cloudflare/d1": { isDatabaseConfigured: () => true },
     "./db/repository": repository,
   });
   const papers = await getPYQs();
   assert.equal(calls.length, 1);
-  assert.match(calls[0].sql, /FROM pyqs WHERE published = \? ORDER BY year DESC/);
+  assert.match(
+    calls[0].sql,
+    /FROM pyqs WHERE published = \? ORDER BY year DESC/,
+  );
   assert.match(calls[0].sql, /LIMIT \? OFFSET \?/);
   assert.deepEqual(calls[0].params, [1, 10, 0]);
   assert.equal(papers[0].paperUrl, paper.paperUrl);
@@ -172,6 +186,7 @@ test("homepage passes its fetched papers to the section after the hero and featu
   );
   const { default: Home } = loadTs("../app/(site)/page.tsx", {
     ...imports,
+    "@/lib/seo": { SITE_URL: "https://www.medhaup.com" },
     "@/components/sections/PreviousYearPapers": PreviousYearPapers,
     "@/lib/data": {
       getBatches: async () => [],
@@ -190,6 +205,10 @@ test("homepage passes its fetched papers to the section after the hero and featu
     main.props.children[sectionIndex - 1].type,
     imports["@/components/sections/ChampionBatch"],
   );
-  assert.ok(main.props.children.findIndex((child) => child?.type === imports["@/components/sections/Hero"]) < sectionIndex);
+  assert.ok(
+    main.props.children.findIndex(
+      (child) => child?.type === imports["@/components/sections/Hero"],
+    ) < sectionIndex,
+  );
   assert.deepEqual(main.props.children[sectionIndex].props.papers, [paper]);
 });

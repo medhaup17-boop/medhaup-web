@@ -1,4 +1,4 @@
-import { getGallery } from "@/lib/data";
+import { getGallery, hasPublishedContent } from "@/lib/data";
 import ComingSoon from "@/components/ui/ComingSoon";
 import GalleryContent from "@/components/sections/gallery/GalleryContent";
 import JsonLd from "@/components/seo/JsonLd";
@@ -10,16 +10,20 @@ const title = "ANM/GNM Classes, Students & Events Gallery";
 const description =
   "See medhaup ANM/GNM live classes, student achievements, batch activities and learning events for nursing aspirants across West Bengal.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/gallery",
-  keywords: [
-    "medhaup gallery",
-    "ANM GNM classes West Bengal",
-    "ANM GNM student achievements",
-  ],
-});
+export async function generateMetadata() {
+  const hasContent = await hasPublishedContent("gallery_items");
+  return createPageMetadata({
+    title,
+    description: hasContent === false ? "No photos are currently published in the medhaup gallery." : description,
+    index: hasContent !== false,
+    path: "/gallery",
+    keywords: [
+      "medhaup gallery",
+      "ANM GNM classes West Bengal",
+      "ANM GNM student achievements",
+    ],
+  });
+}
 
 export default async function GalleryPage() {
   const items = await getGallery();
@@ -45,10 +49,10 @@ export default async function GalleryPage() {
   if (items.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="Our Gallery"
-          message="Class photos and topper stories are being collected. Come back soon."
+          message="No photos are currently published in this gallery. You can learn about our team and teaching approach on the About page."
         />
       </>
     );

@@ -36,7 +36,7 @@ const schema = createPageSchema({
       "Founder of medhaup with more than eight years of teaching experience.",
     image:
       "https://ik.imagekit.io/medhaup/WhatsApp%20Image%202026-08-01%20at%201.26.23%20AM%20(1).png",
-    worksFor: { "@id": "https://medhaup.com/#organization" },
+    worksFor: { "@id": `${absoluteUrl("/")}#organization` },
     knowsAbout: [
       "ANM and GNM entrance preparation",
       "Biology",

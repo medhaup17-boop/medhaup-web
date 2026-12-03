@@ -70,6 +70,8 @@ export const COLLECTIONS: Collection[] = [
     table: "blog_posts",
     title: "Blog Posts",
     singular: "Post",
+    description:
+      "Write in Markdown, preview the article, then switch DRAFT to LIVE. Add real source links and name the author or reviewer only when they are responsible for the article.",
     listCols: ["title", "date"],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
@@ -79,12 +81,17 @@ export const COLLECTIONS: Collection[] = [
         type: "text",
         help: "Leave empty to auto-generate from the title",
       },
-      { name: "excerpt", label: "Excerpt", type: "textarea" },
+      {
+        name: "excerpt",
+        label: "Search summary (optional)",
+        type: "textarea",
+        help: "A concise summary for search results and article cards. Leave blank to generate it from the article when saving.",
+      },
       {
         name: "content",
         label: "Content",
         type: "paragraphs",
-        help: "Separate paragraphs with a blank line",
+        help: "Use blank lines between paragraphs, ## for section headings, and [source name](https://...) for references. Use the preview to check tables and lists before publishing.",
       },
       {
         name: "cover",
@@ -94,7 +101,42 @@ export const COLLECTIONS: Collection[] = [
         accept: "image/*",
       },
       { name: "date", label: "Publish Date", type: "date" },
-      { name: "read_mins", label: "Read time (mins)", type: "number" },
+      {
+        name: "read_mins",
+        label: "Read time (mins, optional)",
+        type: "number",
+        help: "Leave at 0 to calculate it from the article when saving.",
+      },
+      { name: "author_name", label: "Author name (optional)", type: "text" },
+      {
+        name: "author_url",
+        label: "Author profile URL (optional)",
+        type: "text",
+        help: "A verified HTTPS profile or faculty page for the named author.",
+      },
+      {
+        name: "reviewer_name",
+        label: "Reviewer name (optional)",
+        type: "text",
+        help: "Only name someone who actually checked this article.",
+      },
+      {
+        name: "reviewer_url",
+        label: "Reviewer profile URL (optional)",
+        type: "text",
+      },
+      {
+        name: "reviewed_date",
+        label: "Last reviewed date (optional)",
+        type: "date",
+        help: "Set after checking the facts against the applicable official sources. Leave blank if no review has taken place.",
+      },
+      {
+        name: "language",
+        label: "Article language",
+        type: "select",
+        options: ["Auto-detect", "English", "Bengali", "Bengali + English"],
+      },
       {
         name: "tags",
         label: "Tags",
@@ -291,7 +333,12 @@ export const COLLECTIONS: Collection[] = [
       },
       { name: "name", label: "Subject Name", type: "text", required: true },
       { name: "blurb", label: "One-line blurb", type: "textarea" },
-      { name: "questions", label: "Questions in paper", type: "number" },
+      {
+        name: "questions",
+        label: "Reference question count",
+        type: "number",
+        help: "Optional reference count. State the exam year and official source in the subject description; do not label an older pattern as confirmed for a future exam.",
+      },
       {
         name: "file_url",
         label: "Subject Syllabus PDF",

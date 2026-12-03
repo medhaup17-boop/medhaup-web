@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import type { SiteSettings } from "./settings";
 
-export const SITE_URL = "https://medhaup.com";
+export const SITE_URL = "https://www.medhaup.com";
 export const SITE_NAME = "medhaup";
 export const DEFAULT_TITLE =
   "ANM GNM 2027 Preparation & Online Coaching | medhaup";
@@ -34,6 +35,7 @@ type PageMetadataOptions = {
   modifiedTime?: string;
   tags?: string[];
   absoluteTitle?: boolean;
+  index?: boolean;
 };
 
 export function absoluteUrl(path = "/") {
@@ -52,6 +54,7 @@ export function createPageMetadata({
   modifiedTime,
   tags,
   absoluteTitle = false,
+  index,
 }: PageMetadataOptions): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   const imageUrl = absoluteUrl(image);
@@ -61,7 +64,6 @@ export function createPageMetadata({
       ? {
           type: "article",
           locale: "en_IN",
-          alternateLocale: ["bn_IN"],
           url: path,
           siteName: SITE_NAME,
           title: fullTitle,
@@ -75,7 +77,6 @@ export function createPageMetadata({
       : {
           type: "website",
           locale: "en_IN",
-          alternateLocale: ["bn_IN"],
           url: path,
           siteName: SITE_NAME,
           title: fullTitle,
@@ -88,6 +89,7 @@ export function createPageMetadata({
     description,
     keywords: [...DEFAULT_KEYWORDS, ...keywords],
     alternates: { canonical: path },
+    ...(index === undefined ? {} : { robots: { index, follow: true } }),
     openGraph,
     twitter: {
       card: "summary_large_image",
@@ -114,6 +116,7 @@ type PageSchemaOptions = {
   image?: string;
   mainEntity?: Record<string, unknown> | Record<string, unknown>[];
   extraEntities?: Record<string, unknown>[];
+  inLanguage?: string | string[];
 };
 
 export function createPageSchema({
@@ -127,6 +130,7 @@ export function createPageSchema({
   image,
   mainEntity,
   extraEntities = [],
+  inLanguage = "en-IN",
 }: PageSchemaOptions) {
   const url = absoluteUrl(path);
   const breadcrumbId = `${url}#breadcrumb`;
@@ -139,10 +143,10 @@ export function createPageSchema({
       description,
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
-      inLanguage: ["en-IN", "bn-IN"],
+      inLanguage,
       ...(datePublished ? { datePublished } : {}),
       ...(dateModified ? { dateModified } : {}),
-      ...(image ? { primaryImageOfPage: absoluteUrl(image) } : {}),
+      ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl(image) } } : {}),
       ...(mainEntity ? { mainEntity } : {}),
       ...(breadcrumbs.length > 0
         ? { breadcrumb: { "@id": breadcrumbId } }
@@ -168,61 +172,72 @@ export function createPageSchema({
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-export const siteSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "EducationalOrganization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-      alternateName: "Medha Up",
-      url: SITE_URL,
-      logo: {
-        "@type": "ImageObject",
-        "@id": `${SITE_URL}/#logo`,
-        url: `${SITE_URL}/logo.png`,
-        contentUrl: `${SITE_URL}/logo.png`,
-        caption: SITE_NAME,
+export function createSiteSchema(settings: SiteSettings) {
+  const phone = settings.phone.replace(/\D/g, "");
+  const telephone = phone ? `+${phone.length === 10 ? "91" : ""}${phone}` : undefined;
+  const sameAs = [settings.youtubeUrl, settings.instagramUrl, settings.telegramUrl, settings.channelUrl]
+    .filter((value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" && !/YOUR_|example\./i.test(value);
+      } catch {
+        return false;
+      }
+    });
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        alternateName: "Medha Up",
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          "@id": `${SITE_URL}/#logo`,
+          url: `${SITE_URL}/logo.png`,
+          contentUrl: `${SITE_URL}/logo.png`,
+          caption: SITE_NAME,
+        },
+        image: `${SITE_URL}/arushi.png`,
+        description: DEFAULT_DESCRIPTION,
+        ...(settings.email ? { email: settings.email } : {}),
+        ...(telephone ? { telephone } : {}),
+        ...(settings.address ? { address: settings.address } : {}),
+        ...(sameAs.length ? { sameAs: [...new Set(sameAs)] } : {}),
+        areaServed: { "@type": "AdministrativeArea", name: "West Bengal" },
+        contactPoint: {
+          "@type": "ContactPoint",
+          ...(telephone ? { telephone } : {}),
+          ...(settings.email ? { email: settings.email } : {}),
+          contactType: "admissions and student support",
+          areaServed: "IN-WB",
+          availableLanguage: ["Bengali", "English"],
+        },
+        knowsAbout: [
+          "WBJEEB ANM(R) & GNM Common Entrance Test",
+          "ANM and GNM nursing entrance preparation",
+          "AIIMS NORCET Nursing Officer recruitment exam",
+          "Life Science",
+          "Physical Science",
+          "Mathematics",
+          "Basic English",
+          "General Knowledge",
+          "Logical Reasoning",
+        ],
       },
-      image: `${SITE_URL}/arushi.png`,
-      description: DEFAULT_DESCRIPTION,
-      email: "contact@medhaup.com",
-      telephone: "+91-89108-40928",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Kolkata",
-        addressRegion: "West Bengal",
-        addressCountry: "IN",
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        alternateName: "medhaup ANM GNM Preparation",
+        description: DEFAULT_DESCRIPTION,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "en-IN",
       },
-      areaServed: { "@type": "AdministrativeArea", name: "West Bengal" },
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: "+91-89108-40928",
-        contactType: "admissions and student support",
-        areaServed: "IN-WB",
-        availableLanguage: ["Bengali", "English"],
-      },
-      knowsAbout: [
-        "WBJEEB ANM(R) & GNM Common Entrance Test",
-        "ANM and GNM nursing entrance preparation",
-        "AIIMS NORCET Nursing Officer recruitment exam",
-        "Life Science",
-        "Physical Science",
-        "Mathematics",
-        "Basic English",
-        "General Knowledge",
-        "Logical Reasoning",
-      ],
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: SITE_NAME,
-      alternateName: "medhaup ANM GNM Preparation",
-      description: DEFAULT_DESCRIPTION,
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      inLanguage: ["en-IN", "bn-IN"],
-    },
-  ],
-};
+    ],
+  };
+}

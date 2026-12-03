@@ -14,6 +14,7 @@ import {
 } from "@/lib/data";
 import type { TrustedPageContext } from "@/lib/ai/types";
 import { COURSE_SUBJECTS, getTrustedCourseFacts } from "@/lib/courseFacts";
+import { ANM_GNM_EXAM } from "@/lib/anm-gnm-exam";
 import {
   NORCET_PATH,
   getTrustedNorcetExamFacts,
@@ -54,17 +55,13 @@ async function buildTrustedStudentEssentials() {
     getSubjects(),
     getBatches(),
   ]);
-  const subjectFacts = publishedSubjects.length
-    ? publishedSubjects
-        .slice(0, 10)
-        .map(
-          (subject) =>
-            `Published subject — ${subject.name}: ${subject.blurb}. Approximate questions shown: ${subject.questions}.`,
-        )
-    : COURSE_SUBJECTS.map(
-        (subject) =>
-          `Course subject — ${subject.name}: ${subject.summary} Approximate questions shown: ${subject.approximateQuestions}.`,
-      );
+  const subjectFacts = COURSE_SUBJECTS.map(
+    (subject) =>
+      `${ANM_GNM_EXAM.referenceYear} bulletin subject — ${subject.name}: ${subject.questions} questions, ${subject.marks} marks. Preparation focus: ${subject.summary}`,
+  );
+  const publishedSubjectDescriptions = publishedSubjects.slice(0, 10).map(
+    (subject) => `Published study material — ${subject.name}: ${subject.blurb}.`,
+  );
   const batchFacts = publishedBatches
     .slice(0, 4)
     .map(
@@ -79,6 +76,7 @@ async function buildTrustedStudentEssentials() {
       ...getTrustedCourseFacts(),
       ...getTrustedNorcetStatusFacts(),
       ...subjectFacts,
+      ...publishedSubjectDescriptions,
       ...(batchFacts.length
         ? batchFacts
         : [

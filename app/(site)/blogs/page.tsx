@@ -1,4 +1,4 @@
-import { getPosts } from "@/lib/data";
+import { getPosts, hasPublishedContent } from "@/lib/data";
 import BlogsContent from "@/components/sections/blogs/BlogContent";
 import ComingSoon from "@/components/ui/ComingSoon";
 import JsonLd from "@/components/seo/JsonLd";
@@ -10,17 +10,21 @@ const title = "ANM/GNM Preparation Blog: Tips & Strategy";
 const description =
   "Read ANM/GNM study strategies, subject guides, exam updates and preparation tips for the WBJEEB nursing entrance exam from medhaup faculty.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/blogs",
-  keywords: [
-    "ANM GNM preparation blog",
-    "ANM GNM study tips",
-    "ANM GNM exam strategy",
-    "WBJEEB nursing exam updates",
-  ],
-});
+export async function generateMetadata() {
+  const hasContent = await hasPublishedContent("blog_posts");
+  return createPageMetadata({
+    title,
+    description: hasContent === false ? "No preparation articles are currently published on the medhaup blog." : description,
+    index: hasContent !== false,
+    path: "/blogs",
+    keywords: [
+      "ANM GNM preparation blog",
+      "ANM GNM study tips",
+      "ANM GNM exam strategy",
+      "WBJEEB nursing exam updates",
+    ],
+  });
+}
 
 export default async function BlogsPage() {
   const posts = await getPosts(); // published only, newest first
@@ -48,10 +52,10 @@ export default async function BlogsPage() {
   if (posts.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="Blog"
-          message="Our first preparation guides are being written right now. Message us on WhatsApp and we'll send them to you the day they're published."
+          message="No articles are currently published. Explore our course pages for preparation information."
         />
       </>
     );

@@ -15,40 +15,41 @@ import {
   Sparkles,
   Gift,
 } from "lucide-react";
+import { COURSE_DURATION_MONTHS, COURSE_PLANS, formatINR } from "@/lib/coursePricing";
 
 const PROBLEMS = [
   {
     icon: Target,
-    title: "Coaching that isn't built for this exam",
-    desc: "Most institutes teach ANM/GNM as a side batch of NEET material — heavy, expensive, and aimed at the wrong syllabus. This exam is based on the WB board curriculum, and it deserves preparation built on exactly that.",
+    title: "Preparation built for the exam",
+    desc: "ANM/GNM preparation needs a clear syllabus, subject practice and an understanding of the WBJEEB marking rules. We organise teaching around those needs.",
   },
   {
     icon: Languages,
-    title: "English-only material for Bengali-medium students",
-    desc: "The paper itself comes in Bengali and English — yet most study material doesn't. Students lose marks to language, not to ability. That's not a student problem; it's a teaching problem.",
+    title: "Support for Bengali-medium students",
+    desc: "Bengali and English explanations help students understand concepts while learning the terminology used in their examination. Exam-paper languages vary by subject and exam.",
   },
   {
     icon: IndianRupee,
-    title: "Big-institute fees for a small-fee dream",
-    desc: "Families are asked to pay tens of thousands to prepare for a nursing entrance. We priced the entire year at ₹1,800 — because the students this exam serves deserve preparation they can actually afford.",
+    title: "Clearly explained course fees",
+    desc: `The regular ${COURSE_DURATION_MONTHS}-month ANM/GNM entrance course is ${formatINR(COURSE_PLANS[0].price)} for new students and ${formatINR(COURSE_PLANS[1].price)} for returning students. Separate batch offers have their own fees and access periods.`,
   },
 ];
 
 const VALUES = [
   {
     icon: Target,
-    title: "Nursing exams only",
-    desc: "We prepare students for nursing exams and nothing else — ANM/GNM today, NORCET next. Every class, note and mock exists for the paper it serves.",
+    title: "Focused nursing and pharmacy support",
+    desc: "Our courses cover nursing entrance and recruitment preparation, nursing academic subjects and D.Pharmacy study support. Each course page explains its focus and enrolment options.",
   },
   {
     icon: Languages,
-    title: "Both languages, always",
-    desc: "Bengali and English in every class and every note — the same languages the exam is written in.",
+    title: "Bilingual learning support",
+    desc: "Bengali and English learning support helps students understand concepts and practise the terminology required for their course and examination.",
   },
   {
     icon: IndianRupee,
     title: "Affordable by design",
-    desc: "Our regular new-student fee is ₹1,800 for 12 months. Any current special batch price is shown in our admission offers.",
+    desc: `Our regular ANM/GNM new-student fee is ${formatINR(COURSE_PLANS[0].price)} for ${COURSE_DURATION_MONTHS} months. Current CHAMPION batch pricing and its separate until-exam access period are explained on the admission page.`,
   },
   {
     icon: ShieldCheck,
@@ -100,9 +101,9 @@ export default function AboutPageContent() {
             transition={{ duration: 0.55, delay: 0.16 }}
             className="mx-auto mt-4 max-w-xl text-navy/65 sm:text-lg"
           >
-            medhaup is a new platform with a single focus: nursing exams,
-            starting with WBJEEB ANM/GNM. New name — but the teaching behind it
-            is anything but new.
+            medhaup supports nursing entrance and recruitment preparation,
+            nursing academic study and D.Pharmacy subjects. Our teaching began
+            with a focus on WBJEEB ANM/GNM aspirants in West Bengal.
           </motion.p>
         </div>
       </section>
@@ -173,8 +174,8 @@ export default function AboutPageContent() {
                 medhaup began with a simple observation from those years in the
                 classroom: the students aiming for nursing — often
                 Bengali-medium, often from families watching every rupee — were
-                the ones with the least support built for them. The coaching
-                world had largely ignored their exam.
+                looking for focused preparation and support in a language they
+                understood.
               </p>
               <p>
                 So she built what was missing: focused, bilingual,
@@ -313,7 +314,7 @@ export default function AboutPageContent() {
             <Sparkles size={20} className="shrink-0 text-orange" />
             <p className="text-sm text-navy/70 sm:text-base">
               <span className="font-bold text-navy">
-                Starting with ANM/GNM. NORCET is next.
+                ANM/GNM, NORCET and more.
               </span>{" "}
               Explore our AIIMS Nursing Officer course —{" "}
               <Link
@@ -322,7 +323,8 @@ export default function AboutPageContent() {
               >
                 enrol in the course
               </Link>
-              . More exams after that, one at a time, done properly.
+              . Explore the other course pages for nursing entrance, recruitment
+              and pharmacy study support.
             </p>
           </motion.div>
         </div>

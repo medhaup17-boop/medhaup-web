@@ -11,6 +11,8 @@ import {
   Wifi,
   IndianRupee,
 } from "lucide-react";
+import { CHAMPION_BATCH } from "@/lib/champion-batch";
+import { COURSE_DURATION_MONTHS, COURSE_PLANS, formatINR } from "@/lib/coursePricing";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 22 },
@@ -30,8 +32,8 @@ const fadeUp: Variants = {
 const INFO_BAR = [
   {
     icon: CalendarRange,
-    label: "Duration",
-    value: "12 Months",
+    label: "Regular Duration",
+    value: `${COURSE_DURATION_MONTHS} Months`,
   },
   {
     icon: Wifi,
@@ -45,8 +47,8 @@ const INFO_BAR = [
   },
   {
     icon: IndianRupee,
-    label: "Full Course",
-    value: "₹1,800 · EMI",
+    label: "Regular New Student Fee",
+    value: `${formatINR(COURSE_PLANS[0].price)} · EMI`,
   },
 ];
 
@@ -133,10 +135,19 @@ export default function CourseHero() {
           custom={3}
           className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg"
         >
-          A structured 12-month preparation program for West Bengal ANM(R)
+          A regular {COURSE_DURATION_MONTHS}-month preparation program for West Bengal ANM(R)
           &amp; GNM aspirants — live Bengali + English classes, recordings,
           chapter-wise notes, mock tests, PYQ practice and doubt support.
         </motion.p>
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/70">
+          Looking for the {CHAMPION_BATCH.name} offer?{" "}
+          <Link href="/admission" className="font-semibold text-orange underline underline-offset-4">
+            View the {formatINR(CHAMPION_BATCH.offerPrice)} batch offer
+          </Link>
+          {" "}with access until the ANM/GNM 2027 entrance examination, subject to
+          the platform&apos;s access policy. Its access period differs from the
+          regular course shown below.
+        </p>
 
         <motion.div
           variants={fadeUp}

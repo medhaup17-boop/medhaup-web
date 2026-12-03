@@ -1,5 +1,5 @@
 import { Newspaper, Download, Sparkles, CalendarDays } from "lucide-react";
-import { getMonthlyCA, getDailyCA, getSiteSettings } from "@/lib/data";
+import { getMonthlyCA, getDailyCA, getSiteSettings, hasPublishedContent } from "@/lib/data";
 import ComingSoon from "@/components/ui/ComingSoon";
 import { formatDateShort } from "@/lib/utils";
 import JsonLd from "@/components/seo/JsonLd";
@@ -11,17 +11,25 @@ const title = "ANM/GNM Current Affairs: Daily Updates & PDFs";
 const description =
   "Study exam-focused current affairs for WBJEEB ANM/GNM with free daily GK updates and monthly PDFs covering health, schemes and West Bengal news.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/current-affairs",
-  keywords: [
-    "ANM GNM current affairs 2027",
-    "ANM GNM current affairs PDF",
-    "nursing entrance current affairs",
-    "West Bengal current affairs for ANM GNM",
-  ],
-});
+export async function generateMetadata() {
+  const availability = await Promise.all([
+    hasPublishedContent("current_affairs_monthly"),
+    hasPublishedContent("current_affairs_daily"),
+  ]);
+  const isEmpty = availability.every((value) => value === false);
+  return createPageMetadata({
+    title,
+    description: isEmpty ? "No daily updates or monthly current-affairs PDFs are currently published in the medhaup library." : description,
+    index: !isEmpty,
+    path: "/current-affairs",
+    keywords: [
+      "ANM GNM current affairs 2027",
+      "ANM GNM current affairs PDF",
+      "nursing entrance current affairs",
+      "West Bengal current affairs for ANM GNM",
+    ],
+  });
+}
 
 export default async function CurrentAffairsPage() {
   const [monthly, daily, settings] = await Promise.all([
@@ -67,7 +75,7 @@ export default async function CurrentAffairsPage() {
             description: item.detail,
             datePublished: item.date,
             articleSection: item.tag,
-            publisher: { "@id": "https://medhaup.com/#organization" },
+            publisher: { "@id": absoluteUrl("/#organization") },
           },
         })),
       ],
@@ -77,10 +85,10 @@ export default async function CurrentAffairsPage() {
   if (monthly.length === 0 && daily.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="Current Affairs"
-          message="Daily updates and monthly compiled PDFs launch soon — message us on WhatsApp to get them first."
+          message="No daily updates or monthly PDFs are currently published. Explore our other preparation resources or contact us for guidance."
         />
       </>
     );

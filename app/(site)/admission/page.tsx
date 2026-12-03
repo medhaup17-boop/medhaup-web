@@ -1,7 +1,7 @@
 import { getBatches } from "@/lib/data";
 import AdmissionPageContent from "@/components/sections/admission/AdmissionPageContent";
 import JsonLd from "@/components/seo/JsonLd";
-import { createPageMetadata, createPageSchema } from "@/lib/seo";
+import { absoluteUrl, createPageMetadata, createPageSchema } from "@/lib/seo";
 import { CHAMPION_BATCH } from "@/lib/champion-batch";
 import { formatINR } from "@/lib/coursePricing";
 
@@ -38,14 +38,24 @@ export default async function AdmissionPage() {
     ],
     mainEntity: {
       "@type": "Course",
-      "@id": "https://medhaup.com/course#course",
+      "@id": `${absoluteUrl("/admission")}#champion-course`,
       name: CHAMPION_BATCH.name,
-      provider: { "@id": "https://medhaup.com/#organization" },
+      provider: { "@id": `${absoluteUrl("/")}#organization` },
+      description: `${CHAMPION_BATCH.name}: ${formatINR(CHAMPION_BATCH.offerPrice)} total, including the ${formatINR(CHAMPION_BATCH.joiningAmount)} joining payment. Access until the ANM/GNM 2027 examination, subject to the platform's access policy.`,
       hasCourseInstance: {
         "@type": "CourseInstance",
+        "@id": `${absoluteUrl("/admission")}#champion-batch-2027`,
         name: batch?.name ?? CHAMPION_BATCH.name,
         courseMode: "Online",
         inLanguage: ["Bengali", "English"],
+        offers: {
+          "@type": "Offer",
+          name: `${CHAMPION_BATCH.name} full course fee`,
+          price: CHAMPION_BATCH.offerPrice,
+          priceCurrency: "INR",
+          url: absoluteUrl("/admission"),
+          description: `Join with ${formatINR(CHAMPION_BATCH.joiningAmount)}; ${formatINR(CHAMPION_BATCH.remainingAmount)} remains payable according to the applicable payment schedule.`,
+        },
         ...(batch?.startDate ? { startDate: batch.startDate } : {}),
       },
     },

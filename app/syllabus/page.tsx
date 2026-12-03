@@ -1,26 +1,41 @@
 import { BookOpen, Download } from "lucide-react";
-import { getSubjects, getSyllabusDownloads } from "@/lib/data";
+import Link from "next/link";
+import {
+  getSubjects,
+  getSyllabusDownloads,
+  hasPublishedContent,
+} from "@/lib/data";
 import ComingSoon from "@/components/ui/ComingSoon";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, createPageMetadata, createPageSchema } from "@/lib/seo";
 
 export const revalidate = 60;
 
-const title = "ANM/GNM Syllabus 2027: Subjects & PDF";
+const title = "ANM/GNM Syllabus Guides & PDFs";
 const description =
-  "View the WBJEEB ANM/GNM 2027 subject-wise syllabus and question weightage. Download the complete syllabus PDF free in Bengali or English.";
+  "Browse published subject guides and syllabus PDFs for ANM/GNM preparation. Check the official WBJEEB bulletin for rules applicable to your examination year.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/syllabus",
-  keywords: [
-    "ANM GNM syllabus 2027 PDF",
-    "WBJEEB ANM GNM syllabus",
-    "ANM GNM subject weightage",
-    "ANM GNM syllabus Bengali",
-  ],
-});
+export async function generateMetadata() {
+  const availability = await Promise.all([
+    hasPublishedContent("syllabus_subjects"),
+    hasPublishedContent("syllabus_downloads"),
+  ]);
+  const isEmpty = availability.every((value) => value === false);
+  return createPageMetadata({
+    title,
+    description: isEmpty
+      ? "No subject guides or syllabus downloads are currently published in the medhaup syllabus library."
+      : description,
+    index: !isEmpty,
+    path: "/syllabus",
+    keywords: [
+      "ANM GNM syllabus guides",
+      "WBJEEB ANM GNM syllabus",
+      "ANM GNM subject preparation",
+      "ANM GNM syllabus Bengali",
+    ],
+  });
+}
 
 export default async function SyllabusPage() {
   const [subjects, downloads] = await Promise.all([
@@ -31,8 +46,9 @@ export default async function SyllabusPage() {
   if (subjects.length === 0 && downloads.length === 0) {
     return (
       <ComingSoon
+        empty
         title="The Syllabus"
-        message="The subject-wise syllabus breakdown is being finalized. It'll be up shortly."
+        message="No subject guides or syllabus downloads are currently published. Contact us for help with your exam preparation."
       />
     );
   }
@@ -50,14 +66,13 @@ export default async function SyllabusPage() {
     ],
     mainEntity: {
       "@type": "LearningResource",
-      name: "WBJEEB ANM GNM 2027 Syllabus",
+      name: "medhaup ANM/GNM subject and syllabus guides",
       description,
       learningResourceType: "Syllabus",
       educationalLevel: "Nursing entrance examination preparation",
       teaches: subjects.map((subject) => subject.name),
-      inLanguage: ["Bengali", "English"],
       isAccessibleForFree: true,
-      provider: { "@id": "https://medhaup.com/#organization" },
+      provider: { "@id": absoluteUrl("/#organization") },
       encoding: downloads.map((download) => ({
         "@type": "MediaObject",
         name: download.label,
@@ -76,22 +91,30 @@ export default async function SyllabusPage() {
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-navy/15 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-navy shadow-sm">
             <BookOpen size={14} className="text-orange" />
-            OFFICIAL SYLLABUS{totalQ > 0 && <> · {totalQ} QUESTIONS</>}
+            PUBLISHED GUIDES{totalQ > 0 && <> · {totalQ} REFERENCE QUESTIONS</>}
           </span>
           <h1 className="font-heading mt-6 text-3xl font-extrabold tracking-tight text-navy sm:text-5xl">
-            Know <span className="text-orange">exactly</span> what to study
+            Plan your{" "}
+            <span className="text-orange">subject-wise preparation</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-navy/70">
-            The complete ANM/GNM syllabus, subject by subject, with how many
-            questions each carries in the paper.
+            Browse the subject guides and downloads published by medhaup. Counts
+            on the cards are publisher-supplied references. Check each guide for
+            its source and year; these are not verified 2027 exam weightages.
           </p>
+          <Link
+            href="/course#syllabus"
+            className="mt-3 inline-flex text-sm font-semibold text-orange-dark underline underline-offset-4"
+          >
+            See the sourced 2026 exam reference and 2027 bulletin note
+          </Link>
 
           {/* Full syllabus downloads */}
           {downloads.length > 0 && (
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               {downloads.map((d) => (
-                
-             <a     key={d.id}
+                <a
+                  key={d.id}
                   href={d.fileUrl}
                   download={d.fileName || undefined}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-dark sm:w-auto"
@@ -116,22 +139,27 @@ export default async function SyllabusPage() {
                   {s.name}
                 </h2>
                 <span className="shrink-0 rounded-full bg-orange/10 px-3 py-1 text-xs font-bold text-orange">
-                  {s.questions} Qs
+                  {s.questions} reference Qs
                 </span>
               </div>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/65">
                 {s.blurb}
               </p>
-              {/* Weightage bar */}
+              {/* Share of publisher-supplied reference counts */}
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-navy/8">
                 <div
                   className="h-full rounded-full bg-orange"
-                  style={{ width: `${totalQ > 0 ? (s.questions / totalQ) * 100 : 0}%` }}
+                  style={{
+                    width: `${totalQ > 0 ? (s.questions / totalQ) * 100 : 0}%`,
+                  }}
                 />
               </div>
+              <p className="mt-1.5 text-xs text-navy/50">
+                Share of publisher reference counts
+              </p>
               {s.fileUrl && (
-                
-              <a    href={s.fileUrl}
+                <a
+                  href={s.fileUrl}
                   download={s.fileName || undefined}
                   className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-navy/15 px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:border-orange hover:text-orange"
                 >

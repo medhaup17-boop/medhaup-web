@@ -1,4 +1,4 @@
-import { getResources } from "@/lib/data";
+import { getResources, hasPublishedContent } from "@/lib/data";
 import ComingSoon from "@/components/ui/ComingSoon";
 import ResourcesHero from "@/components/sections/resources/ResourcesHero";
 import ResourceGrid from "@/components/sections/resources/ResourceGrid";
@@ -13,17 +13,21 @@ const title = "Free ANM/GNM Study Materials & PDF Resources";
 const description =
   "Download free WBJEEB ANM/GNM syllabus PDFs, previous year papers, chapter notes and mock tests. No login or payment required.";
 
-export const metadata = createPageMetadata({
-  title,
-  description,
-  path: "/resources",
-  keywords: [
-    "free ANM GNM study material",
-    "ANM GNM notes PDF",
-    "ANM GNM mock test PDF",
-    "WBJEEB nursing resources",
-  ],
-});
+export async function generateMetadata() {
+  const hasContent = await hasPublishedContent("resources");
+  return createPageMetadata({
+    title,
+    description: hasContent === false ? "No downloadable study resources are currently published in the medhaup library." : description,
+    index: hasContent !== false,
+    path: "/resources",
+    keywords: [
+      "free ANM GNM study material",
+      "ANM GNM notes PDF",
+      "ANM GNM mock test PDF",
+      "WBJEEB nursing resources",
+    ],
+  });
+}
 
 export default async function ResourcesPage() {
   const resources = await getResources();
@@ -52,7 +56,7 @@ export default async function ResourcesPage() {
             ? resource.fileUrl
             : absoluteUrl(resource.fileUrl),
           isAccessibleForFree: true,
-          provider: { "@id": "https://medhaup.com/#organization" },
+          provider: { "@id": absoluteUrl("/#organization") },
         },
       })),
     },
@@ -61,10 +65,10 @@ export default async function ResourcesPage() {
   if (resources.length === 0) {
     return (
       <>
-        <JsonLd data={schema} />
         <ComingSoon
+          empty
           title="Free Resources"
-          message="Free notes, mock tests and guides are being uploaded. Join our WhatsApp channel — new resources drop there first."
+          message="No downloadable resources are currently published in this library. Contact us for help with your preparation."
         />
       </>
     );

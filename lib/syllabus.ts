@@ -1,3 +1,5 @@
+import { ANM_GNM_EXAM, ANM_GNM_SUBJECTS } from "@/lib/anm-gnm-exam";
+
 export type SyllabusDownload = {
   /** Shown in the dropdown */
   label: string;
@@ -10,7 +12,8 @@ export type SyllabusDownload = {
 };
 
 /* ================================================================
-   Subject-wise syllabus (homepage section)
+   Legacy sample data. Public pages read published CMS data via lib/data.ts.
+   Verify that the referenced PDFs exist before publishing these entries.
 ================================================================ */
 
 export type SubjectSyllabus = {
@@ -19,8 +22,7 @@ export type SubjectSyllabus = {
   name: string;
   /** One line on what the subject covers in this exam */
   blurb: string;
-  /** Approx. MCQs in the paper — keep in sync with WhyMedhaup.tsx
-      and verify against the current official WBJEEB bulletin. */
+  /** MCQs in the referenced 2026 paper; not confirmed 2027 rules. */
   questions: number;
   /** Path inside /public — drop the real PDF there with this exact name */
   fileUrl: string;
@@ -28,62 +30,19 @@ export type SubjectSyllabus = {
   fileName: string;
 };
 
-export const SUBJECT_SYLLABI: SubjectSyllabus[] = [
-  {
-    id: "biology",
-    name: "Biology",
-    blurb:
-      "Life Science from WB board textbooks — the highest-weightage subject in the paper.",
-    questions: 25,
-    fileUrl: "/resources/syllabus/biology-syllabus.pdf",
-    fileName: "medhaup_biology_syllabus.pdf",
-  },
-  {
-    id: "physical-science",
-    name: "Physical Science",
-    blurb:
-      "Physics and Chemistry fundamentals, mapped chapter-by-chapter to the WB syllabus.",
-    questions: 20,
-    fileUrl: "/resources/syllabus/physical-science-syllabus.pdf",
-    fileName: "medhaup_physical_science_syllabus.pdf",
-  },
-  {
-    id: "mathematics",
-    name: "Mathematics",
-    blurb:
-      "Arithmetic, algebra and geometry up to the Madhyamik level — speed matters here.",
-    questions: 15,
-    fileUrl: "/resources/syllabus/mathematics-syllabus.pdf",
-    fileName: "medhaup_mathematics_syllabus.pdf",
-  },
-  {
-    id: "english",
-    name: "English",
-    blurb:
-      "Grammar, vocabulary and comprehension — the basics the paper actually tests.",
-    questions: 15,
-    fileUrl: "/resources/syllabus/english-syllabus.pdf",
-    fileName: "medhaup_english_syllabus.pdf",
-  },
-  {
-    id: "general-knowledge",
-    name: "General Knowledge",
-    blurb:
-      "Current affairs, static GK and health awareness topics that repeat year after year.",
-    questions: 13,
-    fileUrl: "/resources/syllabus/general-knowledge-syllabus.pdf",
-    fileName: "medhaup_general_knowledge_syllabus.pdf",
-  },
-  {
-    id: "logical-reasoning",
-    name: "Logical Reasoning",
-    blurb:
-      "Series, analogies, coding-decoding and puzzles — scoring fast with practice.",
-    questions: 12,
-    fileUrl: "/resources/syllabus/logical-reasoning-syllabus.pdf",
-    fileName: "medhaup_logical_reasoning_syllabus.pdf",
-  },
-];
+export const SUBJECT_SYLLABI: SubjectSyllabus[] = ANM_GNM_SUBJECTS.map((subject) => {
+  // Preserve the original file paths and icon keys for the two renamed subjects.
+  const id = subject.id === "life-science" ? "biology"
+    : subject.id === "basic-english" ? "english" : subject.id;
+  return {
+    id,
+    name: subject.name,
+    blurb: `${subject.summary} Counts follow the ${ANM_GNM_EXAM.referenceYear} WBJEEB bulletin; check the 2027 bulletin for that cycle's rules.`,
+    questions: subject.questions,
+    fileUrl: `/resources/syllabus/${id}-syllabus.pdf`,
+    fileName: `medhaup_${id.replaceAll("-", "_")}_syllabus.pdf`,
+  };
+});
 
 /* ----------------------------------------------------------------
    To update a syllabus PDF: drop the new file into
@@ -93,13 +52,13 @@ export const SUBJECT_SYLLABI: SubjectSyllabus[] = [
 export const SYLLABUS_DOWNLOADS: SyllabusDownload[] = [
   {
     label: "Download in English",
-    caption: "Full ANM/GNM syllabus · PDF",
+    caption: "2026 ANM/GNM syllabus reference · PDF",
     fileUrl: "/resources/anm-gnm-syllabus-2026-english.pdf",
     fileName: "medhaup-ANM-GNM-Syllabus-2026-English.pdf",
   },
   {
     label: "বাংলায় ডাউনলোড করুন",
-    caption: "সম্পূর্ণ ANM/GNM সিলেবাস · PDF",
+    caption: "২০২৬ ANM/GNM সিলেবাস · PDF",
     fileUrl: "/resources/anm-gnm-syllabus-2026-bengali.pdf",
     fileName: "medhaup-ANM-GNM-Syllabus-2026-Bengali.pdf",
   },

@@ -27,6 +27,7 @@ function loadTs(path, imports = {}) {
 }
 
 const settings = loadTs("../lib/settings.ts");
+const articleContent = loadTs("../lib/article-content.ts");
 const { default: SubjectSyllabus } = loadTs("../components/sections/SubjectSyllabus.tsx");
 
 test("published batch seat counts come from the saved record, including the former hardcoded batch", async () => {
@@ -42,6 +43,7 @@ test("published batch seat counts come from the saved record, including the form
   const data = loadTs("../lib/data.ts", {
     "next/cache": { unstable_cache: (fn) => fn },
     "./settings": settings,
+    "./article-content": articleContent,
     "./cloudflare/d1": { isDatabaseConfigured: () => true },
     "./db/repository": {
       getSettings: async () => ({}),

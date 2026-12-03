@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import clsx from "clsx";
+import { COURSE_DURATION_MONTHS } from "@/lib/coursePricing";
 
 /* ---------------- Data ---------------- */
 
@@ -89,8 +90,9 @@ export default function WhatsInside() {
             <span className="text-orange">one course</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-navy/60">
-            No add-ons, no upsells — one enrolment covers the entire 12-month
-            preparation.
+            Study support included in the regular {COURSE_DURATION_MONTHS}-month
+            ANM/GNM preparation course. See the fees section for the separate
+            CHAMPION batch offer and access period.
           </p>
         </motion.div>
 

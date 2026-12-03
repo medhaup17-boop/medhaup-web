@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   ArrowRight,
 } from "lucide-react";
+import { ANM_GNM_EXAM, ANM_GNM_SUBJECTS } from "@/lib/anm-gnm-exam";
 
 /* ---------------- Data ---------------- */
 
@@ -21,12 +22,12 @@ const REASONS = [
   {
     icon: Languages,
     title: "Bilingual Teaching",
-    desc: "Every concept explained in Bengali and English — the same languages the actual paper uses.",
+    desc: "Concepts explained in Bengali and English. The 2026 paper is bilingual except for Basic English and Logical Reasoning.",
   },
   {
     icon: Target,
-    title: "WB-Board Focused",
-    desc: "Prep mapped to WBBSE/WBCHSE textbooks — the primary source of the question paper. No wasted NEET-style material.",
+    title: "Exam-Focused Preparation",
+    desc: "Preparation follows the subjects and school levels stated in the WBJEEB bulletin, with focused revision and question practice.",
   },
   {
     icon: FileCheck2,
@@ -36,27 +37,18 @@ const REASONS = [
   {
     icon: MessagesSquare,
     title: "Doubt Support",
-    desc: "Ask doubts after every class — no question left unanswered before the exam.",
+    desc: "Get doubt support alongside classes and revision as you work through the course.",
   },
 ];
 
 const EXAM_STATS = [
-  { icon: FileQuestion, value: "100", label: "MCQ Questions" },
-  { icon: Trophy, value: "115", label: "Total Marks" },
-  { icon: Timer, value: "90", label: "Minutes" },
+  { icon: FileQuestion, value: ANM_GNM_EXAM.questions, label: "MCQ Questions" },
+  { icon: Trophy, value: ANM_GNM_EXAM.marks, label: "Total Marks" },
+  { icon: Timer, value: ANM_GNM_EXAM.minutes, label: "Minutes" },
   { icon: ClipboardList, value: "OMR", label: "Offline Mode" },
 ];
 
-/* Approx. question counts per subject — verify against the current
-   official WBJEEB bulletin before publishing exact figures. */
-const SUBJECTS = [
-  { name: "Life Science", questions: 25, max: 25 },
-  { name: "Physical Science", questions: 20, max: 25 },
-  { name: "Mathematics", questions: 15, max: 25 },
-  { name: "Basic English", questions: 15, max: 25 },
-  { name: "General Knowledge", questions: 13, max: 25 },
-  { name: "Logical Reasoning", questions: 12, max: 25 },
-];
+const MAX_QUESTIONS = Math.max(...ANM_GNM_SUBJECTS.map((subject) => subject.questions));
 
 /* ---------------- Component ---------------- */
 
@@ -76,13 +68,12 @@ export default function WhyMedhaUp() {
             Why medhaup
           </span>
           <h2 className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
-            Built only for <span className="text-orange">nursing exams</span>{" "}
-            — nothing else
+            Focused preparation for <span className="text-orange">nursing and pharmacy</span>
           </h2>
           <p className="mt-4 text-navy/65">
-            Generic coaching spreads you thin. We prepare you for one nursing
-            paper at a time — its subjects, its marking scheme, its language.
-            ANM/GNM today, NORCET next.
+            Explore ANM/GNM entrance preparation, NORCET, RRB Nursing and
+            nursing and pharmacy study support. Each course has its own
+            subjects, exam references and enrolment details.
           </p>
         </motion.div>
 
@@ -130,8 +121,19 @@ export default function WhyMedhaUp() {
                 Exam Snapshot
               </p>
               <h3 className="font-heading mt-2 text-2xl font-extrabold">
-                WBJEEB ANM/GNM at a glance
+                WBJEEB ANM/GNM {ANM_GNM_EXAM.referenceYear} at a glance
               </h3>
+              <p className="mt-3 text-sm leading-relaxed text-white/70">
+                {ANM_GNM_EXAM.preparationNote}{" "}
+                <a
+                  href={`${ANM_GNM_EXAM.bulletinUrl}#page=${ANM_GNM_EXAM.patternPage}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-orange underline underline-offset-4"
+                >
+                  Read the official {ANM_GNM_EXAM.referenceYear} pattern
+                </a>
+              </p>
 
               {/* Stat tiles */}
               <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -152,19 +154,19 @@ export default function WhyMedhaUp() {
               {/* Subjects + weightage */}
               <div className="mt-8 space-y-3.5">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50">
-                  Subjects &amp; approx. weightage
+                  Questions by subject · {ANM_GNM_EXAM.referenceYear} bulletin
                 </p>
-                {SUBJECTS.map((sub, i) => (
+                {ANM_GNM_SUBJECTS.map((sub, i) => (
                   <div key={sub.name}>
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">{sub.name}</span>
-                      <span className="text-white/60">~{sub.questions} Qs</span>
+                      <span className="text-white/60">{sub.questions} Qs · {sub.marks} marks</span>
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{
-                          width: `${(sub.questions / sub.max) * 100}%`,
+                          width: `${(sub.questions / MAX_QUESTIONS) * 100}%`,
                         }}
                         viewport={{ once: true }}
                         transition={{
@@ -189,10 +191,12 @@ export default function WhyMedhaUp() {
                   <span className="font-bold text-white">
                     Negative marking:
                   </span>{" "}
-                  −0.25 per wrong answer on 85 questions — but 15 questions
-                  carry 2 marks with{" "}
-                  <span className="font-bold text-orange">zero penalty</span>.
-                  Knowing which is which is half the strategy.
+                  In the {ANM_GNM_EXAM.referenceYear} pattern, Category 1 has
+                  {" "}{ANM_GNM_EXAM.categoryOneQuestions} questions with −0.25
+                  per wrong answer. The {ANM_GNM_EXAM.categoryTwoQuestions}
+                  {" "}Category 2 questions carry 2 marks each: selecting any
+                  incorrect option gives zero, with partial credit for a subset
+                  of correct options only.
                 </p>
               </div>
 
@@ -201,7 +205,7 @@ export default function WhyMedhaUp() {
                 href="/course"
                 className="group mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-orange px-6 py-3.5 font-semibold text-white shadow-lg shadow-orange/25 transition-all duration-200 hover:bg-orange-dark sm:w-auto sm:justify-start sm:self-start sm:px-7"
               >
-                View Full Syllabus
+                View ANM/GNM Course
                 <ArrowRight
                   size={18}
                   className="transition-transform duration-200 group-hover:translate-x-1"

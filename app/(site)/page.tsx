@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/seo";
 
 import Hero from "@/components/sections/Hero";
 import ChampionBatch from "@/components/sections/ChampionBatch";
@@ -26,9 +27,6 @@ import {
 /* -------------------------------------------------------------------------- */
 /*                                  SEO CONFIG                                */
 /* -------------------------------------------------------------------------- */
-
-const SITE_URL = "https://medhaup.com";
-
 const PAGE_TITLE = "ANM GNM 2027 Preparation | WBJEEB Nursing Exam | medhaup";
 
 const PAGE_DESCRIPTION =
@@ -239,7 +237,7 @@ const FAQS = [
   {
     question: "Can I get ANM GNM syllabus and previous year questions?",
     answer:
-      "Yes. medhaup provides dedicated syllabus, previous year question, current affairs and preparation-resource sections so students can organise their preparation from one place.",
+      "Published syllabus documents, previous-year papers and study materials are available in their dedicated sections. Check each library for current availability; sections without published uploads display an availability notice.",
   },
 ];
 
@@ -251,88 +249,6 @@ const structuredData = {
   "@context": "https://schema.org",
 
   "@graph": [
-    /* ---------------------------------------------------------------------- */
-    /* Educational Organization                                               */
-    /* ---------------------------------------------------------------------- */
-
-    {
-      "@type": "EducationalOrganization",
-      "@id": `${SITE_URL}/#organization`,
-
-      name: "medhaup",
-
-      alternateName: ["Medha Up", "medhaup"],
-
-      url: SITE_URL,
-
-      logo: {
-        "@type": "ImageObject",
-        "@id": `${SITE_URL}/#logo`,
-        url: `${SITE_URL}/logo.png`,
-        contentUrl: `${SITE_URL}/logo.png`,
-        caption: "medhaup",
-      },
-
-      image: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/arushi.png`,
-      },
-
-      description:
-        "medhaup provides focused preparation for the WBJEEB ANM(R) & GNM nursing entrance examination in West Bengal.",
-
-      areaServed: {
-        "@type": "AdministrativeArea",
-        name: "West Bengal",
-      },
-
-      audience: {
-        "@type": "EducationalAudience",
-        educationalRole: "student",
-      },
-
-      knowsAbout: [
-        "WBJEEB ANM(R) & GNM Common Entrance Test",
-        "ANM Nursing Entrance Examination",
-        "GNM Nursing Entrance Examination",
-        "AIIMS NORCET Nursing Officer Recruitment Exam",
-        "Life Science",
-        "Physical Science",
-        "Mathematics",
-        "Basic English",
-        "General Knowledge",
-        "Logical Reasoning",
-        "Nursing Entrance Preparation",
-      ],
-    },
-
-    /* ---------------------------------------------------------------------- */
-    /* Website                                                                 */
-    /* ---------------------------------------------------------------------- */
-
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-
-      url: SITE_URL,
-
-      name: "medhaup",
-
-      alternateName: "medhaup ANM GNM Preparation",
-
-      description: PAGE_DESCRIPTION,
-
-      publisher: {
-        "@id": `${SITE_URL}/#organization`,
-      },
-
-      inLanguage: ["en-IN", "bn-IN"],
-    },
-
-    /* ---------------------------------------------------------------------- */
-    /* Homepage                                                                */
-    /* ---------------------------------------------------------------------- */
-
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
