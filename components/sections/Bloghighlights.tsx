@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "@/components/ui/ContentImage";
+import BlogImage from "@/components/ui/BlogImage";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, Newspaper } from "lucide-react";
 import type { BlogPost } from "@/lib/data";
@@ -29,12 +29,12 @@ function Cover({
 }) {
   if (post.cover) {
     return (
-      <Image
+      <BlogImage
         src={post.cover}
         alt={post.title}
         fill
         sizes={sizes}
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+        imageClassName="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
       />
     );
   }

@@ -11,11 +11,13 @@ import {
   decodeRow,
   validateId,
   validatePayload,
+  validateArticlePublication,
   validateSettings,
   ValidationError,
   type DbRow,
 } from "./validation";
 import type { SiteSettings } from "../settings";
+import { managedAssetUrl, managedMarkdownAssets } from "../storage/markdown-assets";
 
 export { ValidationError };
 export type { DbRow };
@@ -76,19 +78,7 @@ export async function getCollectionRow(
 }
 
 function isManagedAsset(value: string): boolean {
-  const base = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
-  if (!base) return false;
-  try {
-    const target = new URL(value);
-    const root = new URL(base);
-    const prefix = root.pathname.replace(/\/$/, "") + "/";
-    return (
-      target.origin === root.origin &&
-      decodeURIComponent(target.pathname).startsWith(decodeURIComponent(prefix))
-    );
-  } catch {
-    return false;
-  }
+  return managedAssetUrl(value, process.env.NEXT_PUBLIC_R2_PUBLIC_URL) !== null;
 }
 
 function assetStatements(
@@ -120,21 +110,12 @@ function assetStatements(
       sql: "DELETE FROM asset_references WHERE collection_slug = ? AND row_id = ? AND field_name LIKE ?",
       params: [collection.slug, id, "content:%"],
     });
-    const urls = new Set<string>();
-    for (const match of String(values.content).matchAll(
-      /https:\/\/[^\s<>"')\]]+/gi,
-    )) {
-      if (!isManagedAsset(match[0])) continue;
-      const url = new URL(match[0]);
-      url.search = "";
-      url.hash = "";
-      urls.add(url.toString());
-    }
-    if (urls.size > 20)
+    const urls = managedMarkdownAssets(String(values.content), process.env.NEXT_PUBLIC_R2_PUBLIC_URL);
+    if (urls.length > 20)
       throw new ValidationError(
         "An article can reference at most 20 uploaded assets.",
       );
-    [...urls].forEach((url, index) =>
+    urls.forEach((url, index) =>
       statements.push({
         sql: "INSERT INTO asset_references (asset_id, collection_slug, row_id, field_name) VALUES ((SELECT id FROM assets WHERE public_url = ?), ?, ?, ?)",
         params: [url, collection.slug, id, `content:${index}`],
@@ -150,6 +131,7 @@ export async function createCollectionRow(
 ): Promise<DbRow> {
   const collection = collectionDefinition(slug);
   const values = validatePayload(collection, input, true);
+  validateArticlePublication(collection, values);
   const id = crypto.randomUUID();
   const columns = ["id", ...Object.keys(values)];
   const results = await d1Batch([
@@ -174,6 +156,7 @@ export async function updateCollectionRow(
   // this preliminary check also gives a clean not-found response.
   const previous = await getCollectionRow(slug, id);
   if (!previous) return null;
+  validateArticlePublication(collection, { ...previous, ...values });
   // A publish toggle or a save with identical values is not an editorial update.
   const articleChanged = Object.entries(values).some(([key, value]) => {
     if (key === "published") return false;

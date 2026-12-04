@@ -146,6 +146,7 @@ test("the public D1 paper query excludes drafts and orders by descending year", 
     },
     "../admin/collections": collections,
     "./validation": validation,
+    "../storage/markdown-assets": loadTs("../lib/storage/markdown-assets.ts"),
   });
   const { getPYQs } = loadTs("../lib/data.ts", {
     "next/cache": { unstable_cache: (fn) => fn },

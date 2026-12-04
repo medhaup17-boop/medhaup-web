@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "@/components/ui/ContentImage";
+import BlogImage from "@/components/ui/BlogImage";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Clock, ArrowRight, Newspaper } from "lucide-react";
 import clsx from "clsx";
@@ -77,12 +77,12 @@ export default function BlogsContent({ posts }: { posts: BlogPost[] }) {
             >
               <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px]">
                 {featured.cover ? (
-                  <Image
+                  <BlogImage
                     src={featured.cover}
                     alt={featured.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    imageClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     priority
                   />
                 ) : (
@@ -147,12 +147,12 @@ export default function BlogsContent({ posts }: { posts: BlogPost[] }) {
                     >
                       <div className="relative aspect-[16/9]">
                         {post.cover ? (
-                          <Image
+                          <BlogImage
                             src={post.cover}
                             alt={post.title}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            imageClassName="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                         ) : (
                           <div className="grid h-full w-full place-items-center bg-navy">

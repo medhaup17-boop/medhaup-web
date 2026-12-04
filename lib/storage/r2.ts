@@ -11,6 +11,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import sharp from "sharp";
 import { d1Query } from "@/lib/cloudflare/d1";
 import { getCollection } from "@/lib/admin/collections";
+import { managedAssetUrl, managedMarkdownAssets, markdownAssets } from "./markdown-assets";
 import {
   attachmentDisposition,
   StorageError,
@@ -199,7 +200,7 @@ export async function validateAssetReferences(slug: string, input: Record<string
     try { parsed = new URL(url); } catch { throw new StorageError("File links must use HTTPS or a local resource path."); }
     if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new StorageError("File links must use HTTPS.");
     const publicBase = process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/$/, "");
-    if (field.type === "image") {
+    if (field.type === "image" && slug !== "blogs") {
       const allowed = new Set(["https://ik.imagekit.io", "https://i.pravatar.cc"]);
       if (publicBase) allowed.add(new URL(publicBase).origin);
       if (!allowed.has(parsed.origin)) throw new StorageError("Upload this image or use an approved image host.");
@@ -214,6 +215,38 @@ export async function validateAssetReferences(slug: string, input: Record<string
     }
     if (asset && (asset.status !== "ready" || (uploadFieldKind(slug, field.name) === "file") !== (asset.content_type === "application/pdf"))) {
       throw new StorageError("This upload is not ready or has the wrong file type.");
+    }
+  }
+  if (slug === "blogs" && typeof input.content === "string") {
+    if (input.content.length > 80_000) throw new StorageError("Content must be at most 80000 characters.");
+    const publicBase = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
+    const references = markdownAssets(input.content);
+    const managed = new Map<string, boolean>();
+    for (const { url, kind } of references) {
+      if (kind === "image") {
+        let local = false;
+        if (/^\/(?!\/)[^\s\\]*$/.test(url)) {
+          try {
+            const decoded = decodeURIComponent(url);
+            local = !/[\\\x00-\x1f\x7f]/.test(decoded) && !decoded.split(/[?#]/)[0].split("/").some((part) => part === "." || part === "..");
+          } catch { /* Invalid percent encoding cannot be a local asset path. */ }
+        }
+        if (!local) {
+          let parsed: URL;
+          try { parsed = new URL(url); } catch { throw new StorageError("Article images must use HTTPS or a local image path."); }
+          if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+            throw new StorageError("Article images must use HTTPS or a local image path.");
+          }
+        }
+      }
+      const canonical = managedAssetUrl(url, publicBase);
+      if (canonical) managed.set(canonical, managed.get(canonical) === true || kind === "image");
+    }
+    if (managed.size > 20) throw new StorageError("An article can reference at most 20 uploaded assets.");
+    for (const [url, requiresImage] of managed) {
+      const [asset] = await d1Query<Asset>("SELECT * FROM assets WHERE public_url = ? LIMIT 1", [url]);
+      if (!asset || asset.status !== "ready") throw new StorageError("An article contains an upload that is missing or not ready. Upload the file again.");
+      if (requiresImage && !asset.content_type.startsWith("image/")) throw new StorageError("An article image must reference an uploaded image, not a PDF.");
     }
   }
 }
@@ -246,22 +279,14 @@ export async function cleanupRecordAssets(row: Record<string, unknown>) {
   let failed = 0;
   const configuredBase = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
   if (!configuredBase) return { deleted, failed };
-  const base = new URL(configuredBase);
-  const prefix = `${base.pathname.replace(/\/$/, "")}/`;
   const urls = new Set<string>();
   for (const value of Object.values(row)) {
     if (typeof value !== "string") continue;
-    // Include links embedded in article copy, matching repository reference
-    // tracking. Only exact assets-table matches can ever delete an R2 object.
-    for (const match of value.matchAll(/https:\/\/[^\s<>"')\]]+/gi)) {
-      try {
-        const parsed = new URL(match[0]);
-        if (parsed.origin !== base.origin || !parsed.pathname.startsWith(prefix)) continue;
-        parsed.search = "";
-        parsed.hash = "";
-        urls.add(parsed.toString());
-      } catch { /* Content can contain ordinary text that resembles a URL. */ }
-    }
+    // The parser is also used when saving references, so cleanup cannot mistake
+    // code examples for used assets or truncate parenthesized image URLs.
+    for (const url of managedMarkdownAssets(value, configuredBase)) urls.add(url);
+    const direct = managedAssetUrl(value, configuredBase);
+    if (direct) urls.add(direct);
   }
   for (const url of urls) {
     try {

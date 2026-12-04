@@ -34,8 +34,14 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-export function validAssetUrl(value: string): boolean {
+export function validAssetUrl(value: string, allowLocalImage = false): boolean {
   if (!value || value.length > 2048 || /[\x00-\x20\\]/.test(value)) return false;
+  if (allowLocalImage && /^\/(?!\/)/.test(value)) {
+    try {
+      const decoded = decodeURIComponent(value);
+      return !/[\\\x00-\x1f\x7f]/.test(decoded) && !decoded.split(/[?#]/)[0].split("/").some((part) => part === "." || part === "..");
+    } catch { return false; }
+  }
   if (value.startsWith("/resources/")) return /^\/resources\/[a-z0-9/_.-]+$/i.test(value) && !value.split("/").includes("..");
   try {
     const url = new URL(value);
@@ -70,10 +76,11 @@ function fieldValue(field: Field, value: unknown): D1Value {
     return "";
   }
   if (typeof value !== "string") return fail("must be text.");
-  const text = value.trim();
+  // Leading spaces and trailing line breaks can be significant Markdown.
+  const text = field.type === "paragraphs" ? value : value.trim();
   const max = field.type === "paragraphs" ? 80_000 : field.type === "textarea" ? 8_000 : 2_048;
   if (text.length > max || text.includes("\0")) return fail(`must be at most ${max} characters.`);
-  if (field.required && !text) return fail("is required.");
+  if (field.required && !text.trim()) return fail("is required.");
   if (field.type === "select" && !field.options?.includes(text)) return fail("choose one of the available options.");
   if (field.type === "date") {
     if (!text && field.name === "reviewed_date") return "";
@@ -81,7 +88,7 @@ function fieldValue(field: Field, value: unknown): D1Value {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || !Number.isFinite(Date.parse(text)) || new Date(text).toISOString().slice(0, 10) !== text) return fail("must be a valid date.");
   }
   if (["author_url", "reviewer_url"].includes(field.name) && text && (!text.startsWith("https://") || !validAssetUrl(text))) return fail("must be a valid HTTPS profile URL.");
-  if (["file", "image"].includes(field.type) && text && !validAssetUrl(text)) return fail("must be a valid HTTPS asset URL.");
+  if (["file", "image"].includes(field.type) && text && !validAssetUrl(text, field.name === "cover")) return fail("must be a valid HTTPS asset URL or supported local image path.");
   if (["slug", "sid"].includes(field.name) && !validSlug(text)) return fail("use lowercase letters, numbers and single hyphens.");
   return text || (["cover", "answer_key_url"].includes(field.name) ? null : "");
 }
@@ -115,6 +122,14 @@ export function decodeRow(row: DbRow): DbRow {
     result.tags = Array.isArray(tags) ? tags.filter((tag) => typeof tag === "string") : [];
   }
   return result;
+}
+
+export function validateArticlePublication(collection: Collection, values: Record<string, unknown>) {
+  if (collection.table !== "blog_posts" || !values.published) return;
+  if (typeof values.title !== "string" || !values.title.trim() ||
+    typeof values.content !== "string" || !values.content.trim()) {
+    throw new ValidationError("Add an article title and content before publishing.");
+  }
 }
 
 export function validateSettings(input: unknown): Partial<SiteSettings> {

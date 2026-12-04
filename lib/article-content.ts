@@ -1,17 +1,41 @@
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import type { Root, RootContent } from "mdast";
+
+const articleParser = unified().use(remarkParse).use(remarkGfm);
+
+function markdownText(node: Root | RootContent): string {
+  switch (node.type) {
+    case "text":
+    case "inlineCode":
+      return node.value;
+    case "image":
+    case "imageReference":
+      return node.alt ?? "";
+    case "code":
+    case "html":
+    case "definition":
+    case "footnoteReference":
+    case "thematicBreak":
+    case "break":
+      return " ";
+    case "link": {
+      const label = node.children.map(markdownText).join("");
+      // Autolinks are useful sources, but raw URLs make poor article summaries.
+      return label === node.url && /^(?:https?:\/\/|mailto:)/i.test(node.url) ? " " : label;
+    }
+  }
+  if (!("children" in node)) return "";
+  // Inline marks concatenate so `pre**fix**` stays one word. Block boundaries
+  // and table cells need spaces, regardless of the original Markdown layout.
+  const separator = ["root", "blockquote", "list", "listItem", "table", "tableRow", "footnoteDefinition"].includes(node.type) ? " " : "";
+  return node.children.map(markdownText).join(separator);
+}
+
 /** Shared, side-effect-free publishing helpers. They never rewrite article content. */
 export function articlePlainText(content: string): string {
-  return content
-    .replace(/```[^\n]*\n[\s\S]*?```|~~~[^\n]*\n[\s\S]*?~~~/g, " ")
-    .replace(/^\s{0,3}\[[^\]]+\]:\s+\S+.*$/gm, " ")
-    .replace(/!\[([^\]]*)\]\([^\n]*?\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^\n]*?\)/g, "$1")
-    .replace(/<https?:\/\/[^>]+>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/^\s{0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/gm, "")
-    .replace(/^[\s|:-]+$/gm, " ")
-    .replace(/[*_`~|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return markdownText(articleParser.parse(content)).replace(/\s+/g, " ").trim();
 }
 
 export function getArticleExcerpt(content: string, providedExcerpt?: string): string {

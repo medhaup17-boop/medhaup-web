@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "@/components/ui/ContentImage";
+import BlogImage from "@/components/ui/BlogImage";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, MessageCircle } from "lucide-react";
 import { getPostBySlug, getPosts, getSiteSettings } from "@/lib/data";
@@ -175,12 +175,12 @@ export default async function BlogPostPage({ params }: Props) {
 
           {post.cover && (
             <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-navy/10 shadow-lg">
-              <Image
+              <BlogImage
                 src={post.cover}
                 alt={post.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 768px"
-                className="object-cover"
+                imageClassName="object-cover"
                 priority
               />
             </div>

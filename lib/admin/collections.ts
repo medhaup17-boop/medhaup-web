@@ -30,7 +30,7 @@ export type Collection = {
   description?: string;
   listCols: string[]; // columns shown in the list table
   fields: Field[];
-  manager?: "success-photos";
+  manager?: "success-photos" | "blogs";
 };
 
 const LANG = ["Bengali", "English", "Bengali + English"];
@@ -70,8 +70,9 @@ export const COLLECTIONS: Collection[] = [
     table: "blog_posts",
     title: "Blog Posts",
     singular: "Post",
+    manager: "blogs",
     description:
-      "Write in Markdown, preview the article, then switch DRAFT to LIVE. Add real source links and name the author or reviewer only when they are responsible for the article.",
+      "Create a draft, write with Markdown and images, preview the article, then publish. Add real source links and name the author or reviewer only when they are responsible for the article.",
     listCols: ["title", "date"],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },

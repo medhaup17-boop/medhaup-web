@@ -22,6 +22,7 @@ const TYPES: Record<string, string[]> = {
 
 export function uploadFieldKind(collection: string, field: string): "image" | "file" {
   if (collection === "success-photos" && field === "src") return "image";
+  if (collection === "blogs" && field === "content") return "image";
   const definition = getCollection(collection)?.fields.find((item) => item.name === field);
   if (!definition || (definition.type !== "image" && definition.type !== "file")) {
     throw new StorageError("This collection does not accept uploads in that field.");

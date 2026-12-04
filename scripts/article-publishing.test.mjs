@@ -24,9 +24,11 @@ function loadTs(path, imports = {}) {
 const helpers = loadTs("../lib/article-content.ts");
 const seo = loadTs("../lib/seo.ts");
 const utils = loadTs("../lib/utils.ts");
+const blogImage = loadTs("../components/ui/BlogImage.tsx");
 const { default: MarkdownContent } = loadTs("../components/ui/MarkdownContent.tsx", {
   "react-markdown": { __esModule: true, default: ReactMarkdown },
   "remark-gfm": { __esModule: true, default: remarkGfm },
+  "@/components/ui/BlogImage": blogImage,
 });
 const { default: JsonLd } = loadTs("../components/seo/JsonLd.tsx");
 
@@ -41,6 +43,47 @@ test("excerpt and reading time fallbacks handle Markdown, Bengali and explicit e
   assert.equal(helpers.getArticleReadMins(markdown, 7), 7);
   assert.equal(helpers.getArticleReadMins(markdown, -2), 1);
   assert.equal(helpers.getArticleReadMins(" "), 0);
+});
+
+test("article plain text handles image and link destinations, captions and reference definitions", () => {
+  const markdown = [
+    "## Guide",
+    'Read [the **official notice**](<https://example.test/notice(v2).pdf> "Notice title") and ![A \\[label\\] chart](<https://images.example.test/chart(v2).png> "A visible caption").',
+    "![Reference chart][diagram]",
+    "[Read the handbook][source]",
+    '[diagram]: https://images.example.test/chart(3).webp "Reference image caption"',
+    '[source]: <https://example.test/handbook(2).pdf> "Handbook title"',
+  ].join("\n\n");
+  const expected = "Guide Read the official notice and A [label] chart. Reference chart Read the handbook";
+  assert.equal(helpers.articlePlainText(markdown), expected);
+  assert.equal(helpers.getArticleExcerpt(markdown), expected);
+  assert.doesNotMatch(helpers.articlePlainText(markdown), /https:|caption|title|\.png|\.pdf/);
+});
+
+test("plain text preserves inline code, escaped punctuation and block boundaries while excluding code blocks", () => {
+  const markdown = [
+    "Use `array[i]` and `a_b` with pre**fix** and \\*literal\\*.",
+    "```js\nconst hidden = 'do not count me';\n```",
+    "    another hidden code block",
+    "| Topic | Marks |\n| --- | ---: |\n| Biology | 40 |",
+    "- [x] Read\n- [ ] Review",
+  ].join("\n\n");
+  assert.equal(helpers.articlePlainText(markdown), "Use array[i] and a_b with prefix and *literal*. Topic Marks Biology 40 Read Review");
+  assert.equal(helpers.getArticleReadMins("```\n" + "hidden ".repeat(500) + "\n```"), 0);
+});
+
+test("autolinks, unused definitions and raw HTML do not leak into metadata or reading time", () => {
+  const markdown = [
+    "Visible introduction.",
+    "<https://example.test/notice> https://example.test/source",
+    '[unused]: https://example.test/unused "Unused title"',
+    "<script>hidden script contents</script>",
+    "A <em>readable</em> sentence.",
+  ].join("\n\n");
+  assert.equal(helpers.articlePlainText(markdown), "Visible introduction. A readable sentence.");
+  const image = '![Study chart](<https://images.example.test/chart(2).png> "' + "caption ".repeat(500) + '")';
+  assert.equal(helpers.getArticleExcerpt(image), "Study chart");
+  assert.equal(helpers.getArticleReadMins(image), 1);
 });
 
 test("article language follows explicit editorial choice or the actual legacy body", () => {
@@ -83,6 +126,7 @@ test("Markdown rendering preserves paragraphs, headings, lists, tables and safe 
   assert.match(html, /<table[\s\S]*<th[\s\S]*<td/);
   assert.match(html, /href="https:\/\/example.test" target="_blank" rel="noopener noreferrer"/);
   assert.match(html, /href="#details" class=/);
+  assert.match(html, /<h2 id="details"/);
 });
 
 test("Markdown preview and public rendering do not execute raw HTML or javascript links", () => {
@@ -99,7 +143,7 @@ function pageModule(post) {
   return loadTs("../app/(site)/blogs/[slug]/page.tsx", {
     "next/link": { __esModule: true, default: ({ href, children, ...props }) => createElement("a", { href, ...props }, children) },
     "next/navigation": { notFound() { throw new Error("not found"); } },
-    "@/components/ui/ContentImage": { __esModule: true, default: () => null },
+    "@/components/ui/BlogImage": blogImage,
     "@/lib/data": { getPostBySlug: async () => post, getPosts: async () => [post], getSiteSettings: async () => ({}) },
     "@/lib/settings": { waChatUrl: () => "https://wa.me/0000000000" },
     "@/lib/article-content": helpers,
