@@ -12,6 +12,8 @@ import { ANM_PATH } from "@/lib/anm";
 import { RRB_PATH } from "@/lib/rrb";
 import { JENPAS_PATH } from "@/lib/jenpas";
 import { JEPBN_PATH, JEMSCN_PATH } from "@/lib/nursing-entrance-catalog";
+import CourseMegaMenu from "./CourseMegaMenu";
+import { COURSE_CATEGORIES, COURSE_NAV_LINKS } from "./course-menu-data";
 
 // Structured as an array of objects with optional `children` —
 // items with `children` render as a hover dropdown on desktop
@@ -27,22 +29,9 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
   {
-    label: "Courses",
+    label: "All Courses",
     href: "/course",
-    children: [
-      { label: "ANM/GNM Entrance Course", href: "/course" },
-      { label: "JENPAS(UG)", href: JENPAS_PATH },
-      { label: "JEPBN · Post Basic Nursing", href: JEPBN_PATH },
-      { label: "JEMScN · M.Sc. Nursing", href: JEMSCN_PATH },
-      { label: "ANM 1st & 2nd Year", href: ANM_PATH },
-      { label: "GNM 1st, 2nd & 3rd Year", href: "/gnm" },
-      {
-        label: "D.Pharmacy 1st & 2nd Year",
-        href: "/d-pharmacy",
-      },
-      { label: "NORCET", href: "/norcet" },
-      { label: "RRB Nursing", href: RRB_PATH },
-    ],
+    children: COURSE_NAV_LINKS,
   },
   {
     label: "Study Material",
@@ -84,6 +73,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileOpen = mobileOpenPath === pathname;
 
   // Shadow + frosted background once scrolled
@@ -94,21 +84,49 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Escape key closes the mobile menu
+  // Keep keyboard focus inside the open drawer and restore it on close.
   useEffect(() => {
     if (!mobileOpen) return;
+    const trigger = mobileTriggerRef.current;
+    panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpenPath(null);
+      if (e.key !== "Tab") return;
+      const focusable = Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          "a[href], button, summary",
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (!window.matchMedia("(min-width: 1280px)").matches) trigger?.focus();
+    };
   }, [mobileOpen]);
 
   // Lock body scroll while mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const onBreakpoint = () => {
+      if (desktop.matches) setMobileOpenPath(null);
+    };
+    desktop.addEventListener("change", onBreakpoint);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener("change", onBreakpoint);
     };
   }, [mobileOpen]);
 
@@ -145,8 +163,16 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-0.5 md:flex">
+        <ul className="hidden items-center gap-0.5 xl:flex">
           {NAV_ITEMS.map((item) => {
+            if (item.href === "/course") {
+              return (
+                <CourseMegaMenu
+                  key={`${item.href}:${pathname}`}
+                  pathname={pathname}
+                />
+              );
+            }
             const active = isActive(item);
             return (
               <li key={item.href} className="group relative">
@@ -155,7 +181,7 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   aria-haspopup={item.children ? "menu" : undefined}
                   className={clsx(
-                    "relative z-10 flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 lg:px-3.5",
+                    "relative z-10 flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200",
                     active ? "text-white" : "text-white/65 hover:text-white",
                   )}
                 >
@@ -181,7 +207,6 @@ export default function Navbar() {
                     <ul
                       className={clsx(
                         "max-h-[calc(100dvh-7rem)] min-w-52 overflow-y-auto rounded-2xl border border-navy/10 bg-white p-2 shadow-xl shadow-navy/15",
-                        item.href === "/course" && "w-80",
                       )}
                     >
                       {item.children.map((child) => (
@@ -213,11 +238,11 @@ export default function Navbar() {
         </ul>
 
         {/* Right side: CTA always visible + hamburger on mobile */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href={enrolmentHref ?? "/admission"}
             onClick={() => setMobileOpenPath(null)}
-            className="group flex items-center gap-1.5 rounded-full bg-orange px-4 py-2 text-sm font-semibold text-white shadow-md shadow-orange/30 transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/40 hover:ring-2 hover:ring-white/30 sm:px-5 sm:py-2.5"
+            className="group flex items-center gap-1.5 whitespace-nowrap rounded-full bg-orange px-3 py-2 text-xs font-semibold text-white shadow-md shadow-orange/30 transition-all duration-200 hover:bg-orange-dark hover:shadow-lg hover:shadow-orange/40 hover:ring-2 hover:ring-white/30 sm:px-5 sm:py-2.5 sm:text-sm"
           >
             {enrolmentHref ? "Course enquiry" : "Take Admission"}
             <ArrowRight
@@ -227,12 +252,13 @@ export default function Navbar() {
           </Link>
 
           <button
+            ref={mobileTriggerRef}
             type="button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             onClick={() => setMobileOpenPath(mobileOpen ? null : pathname)}
-            className="grid h-10 w-10 place-items-center rounded-full text-white transition-colors hover:bg-white/10 md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-orange xl:hidden"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -249,19 +275,22 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpenPath(null)}
-              className="fixed inset-0 z-40 bg-navy/30 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-navy/30 backdrop-blur-sm xl:hidden"
               aria-hidden="true"
             />
 
             {/* Slide-in panel */}
             <motion.div
               id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
               ref={panelRef}
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="fixed top-0 right-0 bottom-0 z-50 flex w-[78%] max-w-xs flex-col bg-white shadow-2xl md:hidden"
+              className="fixed top-0 right-0 bottom-0 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col bg-white shadow-2xl xl:hidden"
             >
               <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4">
                 <span className="font-heading text-sm font-bold uppercase tracking-wider text-navy/50">
@@ -282,6 +311,75 @@ export default function Navbar() {
               <ul className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
                 {NAV_ITEMS.map((item, i) => {
                   const active = isActive(item);
+                  if (item.href === "/course") {
+                    return (
+                      <li
+                        key={item.href}
+                        className="my-2 rounded-xl bg-cream p-2"
+                      >
+                        <p className="px-3 py-2 text-xs font-bold uppercase tracking-widest text-navy/50">
+                          All Courses
+                        </p>
+                        {COURSE_CATEGORIES.map((category, index) => (
+                          <details
+                            key={category.id}
+                            name="mobile-course-category"
+                            open={
+                              category.courses.some(
+                                (course) => course.href === pathname,
+                              ) ||
+                              (index === 0 && !active)
+                            }
+                            className="group/category border-b border-navy/8 last:border-0"
+                          >
+                            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-3 text-sm font-semibold text-navy focus-visible:outline-2 focus-visible:outline-navy [&::-webkit-details-marker]:hidden">
+                              {category.label}
+                              <ChevronDown
+                                size={16}
+                                aria-hidden="true"
+                                className="shrink-0 transition-transform group-open/category:rotate-180"
+                              />
+                            </summary>
+                            <ul className="space-y-1 px-1 pb-3">
+                              {category.courses.map((course) => (
+                                <li key={course.href}>
+                                  <Link
+                                    href={course.href}
+                                    onClick={() => setMobileOpenPath(null)}
+                                    aria-current={
+                                      pathname === course.href
+                                        ? "page"
+                                        : undefined
+                                    }
+                                    className={clsx(
+                                      "flex items-center gap-3 rounded-lg px-3 py-3 text-sm focus-visible:outline-2 focus-visible:outline-navy",
+                                      pathname === course.href
+                                        ? "bg-orange/15 text-navy"
+                                        : "text-navy/75 hover:bg-white",
+                                    )}
+                                  >
+                                    <course.icon
+                                      size={20}
+                                      aria-hidden="true"
+                                      className="shrink-0 text-orange-dark"
+                                    />
+                                    <span>
+                                      <span className="block font-semibold">
+                                        {course.label}
+                                      </span>
+                                      <span className="mt-1 block text-xs text-navy/60">
+                                        {course.description}
+                                      </span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        ))}
+                      </li>
+                    );
+                  }
                   return (
                     <motion.li
                       key={item.href}
@@ -291,6 +389,7 @@ export default function Navbar() {
                     >
                       <Link
                         href={item.href}
+                        onClick={() => setMobileOpenPath(null)}
                         aria-current={active ? "page" : undefined}
                         className={clsx(
                           "flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-medium transition-colors",
@@ -312,6 +411,7 @@ export default function Navbar() {
                             <li key={child.href}>
                               <Link
                                 href={child.href}
+                                onClick={() => setMobileOpenPath(null)}
                                 className={clsx(
                                   "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                                   pathname === child.href

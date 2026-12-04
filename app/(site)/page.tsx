@@ -4,6 +4,8 @@ import { SITE_URL } from "@/lib/seo";
 
 import Hero from "@/components/sections/Hero";
 import ChampionBatch from "@/components/sections/ChampionBatch";
+import NursingPrepBenefits from "@/components/sections/NursingPrepBenefits";
+import StudentReviews from "@/components/sections/StudentReviews";
 import PreviousYearPapers from "@/components/sections/PreviousYearPapers";
 import OngoingBatch from "@/components/sections/OngoingBatch";
 import SubjectSyllabus from "@/components/sections/SubjectSyllabus";
@@ -399,6 +401,8 @@ export default async function Home() {
 
         <Hero downloads={downloads} />
         <ChampionBatch />
+        <NursingPrepBenefits />
+        <StudentReviews />
         <PreviousYearPapers papers={papers} />
         {/* No published batch → section disappears (admissions closed) */}
         {batches.length > 0 && <OngoingBatch batches={batches} />}
