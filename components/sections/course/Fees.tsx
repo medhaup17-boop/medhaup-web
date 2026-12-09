@@ -66,7 +66,7 @@ export default function Fees() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-white/60">
             These are the regular {COURSE_DURATION_MONTHS}-month ANM/GNM course
-            plans. The CHAMPION batch offer below has its own price and access period.
+            plans. The CHAMPION batch below has its own price and access period.
           </p>
         </motion.div>
 
@@ -181,17 +181,14 @@ export default function Fees() {
         </div>
 
         <div className="mt-8 rounded-2xl border border-orange/40 bg-orange/10 p-6 text-white">
-          <h3 className="font-heading text-lg font-bold">{CHAMPION_BATCH.name} offer</h3>
+          <h3 className="font-heading text-lg font-bold">{CHAMPION_BATCH.name}</h3>
           <p className="mt-2 text-sm leading-relaxed text-white/80">
-            {formatINR(CHAMPION_BATCH.offerPrice)} total (listed regular batch price
-            {" "}{formatINR(CHAMPION_BATCH.regularPrice)}). Join with
-            {" "}{formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining
-            {" "}{formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable
-            payment schedule. Access lasts until the ANM/GNM 2027 entrance
+            {formatINR(CHAMPION_BATCH.regularPrice)} total. EMI is also available.
+            Access lasts until the ANM/GNM 2027 entrance
             examination, subject to the platform&apos;s access policy.
           </p>
           <Link href="/admission" className="mt-3 inline-flex font-semibold text-orange underline underline-offset-4">
-            View current batch offer and admission details →
+            View batch and admission details →
           </Link>
         </div>
 

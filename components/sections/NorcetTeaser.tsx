@@ -57,27 +57,16 @@ export default function NorcetTeaser() {
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.55 }}
         >
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-teal/40 bg-teal/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-teal">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-75 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-teal" />
-            </span>
-            {NORCET_COURSE.badge}
-          </span>
-
           <h2
             id="norcet-teaser-heading"
-            className="font-heading mt-5 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-[2.75rem]"
+            className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl lg:text-[2.75rem]"
           >
-            Prepare for the AIIMS Nursing Officer exam{" "}
-            <span className="text-orange">with medhaup.</span>
+            AIIMS NORCET preparation
           </h2>
 
           <p className="mt-4 max-w-xl leading-relaxed text-white/70">
-            Finished GNM or B.Sc Nursing? NORCET is the door to a permanent
-            Nursing Officer post at AIIMS, including{" "}
-            {NORCET.westBengalInstitute} in West Bengal. Explore the subjects,
-            syllabus and preparation course with medhaup.
+            Prepare for Nursing Officer recruitment at AIIMS after GNM or
+            B.Sc Nursing.
           </p>
 
           <ul className="mt-6 flex flex-wrap gap-2.5">
@@ -119,10 +108,7 @@ export default function NorcetTeaser() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="relative rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm sm:p-7"
         >
-          <p className="text-[11px] font-bold uppercase tracking-widest text-teal">
-            Already on the NORCET page
-          </p>
-          <ul className="mt-4 space-y-3">
+          <ul className="space-y-3">
             {ON_THE_PAGE.map((item, i) => (
               <motion.li
                 key={item}

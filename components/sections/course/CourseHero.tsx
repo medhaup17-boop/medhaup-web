@@ -140,13 +140,13 @@ export default function CourseHero() {
           chapter-wise notes, mock tests, PYQ practice and doubt support.
         </motion.p>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/70">
-          Looking for the {CHAMPION_BATCH.name} offer?{" "}
+          Looking for {CHAMPION_BATCH.name}?{" "}
           <Link href="/admission" className="font-semibold text-orange underline underline-offset-4">
-            View the {formatINR(CHAMPION_BATCH.offerPrice)} batch offer
+            View the {formatINR(CHAMPION_BATCH.regularPrice)} batch
           </Link>
           {" "}with access until the ANM/GNM 2027 entrance examination, subject to
           the platform&apos;s access policy. Its access period differs from the
-          regular course shown below.
+          regular course shown below. EMI is also available for the CHAMPION batch.
         </p>
 
         <motion.div

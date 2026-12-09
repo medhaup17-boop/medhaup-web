@@ -92,7 +92,7 @@ export default function WhatsInside() {
           <p className="mx-auto mt-3 max-w-xl text-navy/60">
             Study support included in the regular {COURSE_DURATION_MONTHS}-month
             ANM/GNM preparation course. See the fees section for the separate
-            CHAMPION batch offer and access period.
+            CHAMPION batch fees and access period.
           </p>
         </motion.div>
 

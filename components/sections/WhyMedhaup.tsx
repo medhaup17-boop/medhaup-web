@@ -64,17 +64,9 @@ export default function WhyMedhaUp() {
           transition={{ duration: 0.5 }}
           className="mb-14 max-w-2xl"
         >
-          <span className="inline-block rounded-full border border-navy/15 bg-navy/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-            Why medhaup
-          </span>
-          <h2 className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
-            Focused preparation for <span className="text-orange">nursing and pharmacy</span>
+          <h2 className="font-heading text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
+            ANM/GNM <span className="text-orange">exam preparation</span>
           </h2>
-          <p className="mt-4 text-navy/65">
-            Explore ANM/GNM entrance preparation, NORCET, RRB Nursing and
-            nursing and pharmacy study support. Each course has its own
-            subjects, exam references and enrolment details.
-          </p>
         </motion.div>
 
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-10">
@@ -117,10 +109,7 @@ export default function WhyMedhaUp() {
             />
 
             <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-widest text-orange">
-                Exam Snapshot
-              </p>
-              <h3 className="font-heading mt-2 text-2xl font-extrabold">
+              <h3 className="font-heading text-2xl font-extrabold">
                 WBJEEB ANM/GNM {ANM_GNM_EXAM.referenceYear} at a glance
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-white/70">

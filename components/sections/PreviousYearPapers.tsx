@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
   Download,
   FileText,
   KeyRound,
@@ -34,16 +33,9 @@ export default function PreviousYearPapers({ papers }: { papers: PYQ[] }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-navy">
-              <span
-                className="h-1.5 w-6 rounded-full bg-orange"
-                aria-hidden="true"
-              />
-              Your practice starts here
-            </span>
             <h2
               id="previous-year-papers-heading"
-              className="font-heading mt-4 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl"
+              className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl"
             >
               Download ANM GNM
               <br />
@@ -51,10 +43,6 @@ export default function PreviousYearPapers({ papers }: { papers: PYQ[] }) {
                 Previous Years’ Question Papers
               </span>
             </h2>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-navy/65 sm:text-base">
-              Get familiar with the questions. Find the topics to revisit. Build
-              your confidence, one previous year paper at a time.
-            </p>
           </div>
 
           <Link
@@ -194,21 +182,6 @@ export default function PreviousYearPapers({ papers }: { papers: PYQ[] }) {
               practising.
             </p>
           )}
-        </div>
-
-        <div className="mt-6 flex items-start gap-3 rounded-xl bg-navy/4 px-5 py-4 sm:items-center">
-          <BookOpen
-            size={19}
-            className="mt-0.5 shrink-0 text-navy sm:mt-0"
-            aria-hidden="true"
-          />
-          <p className="text-sm leading-6 text-navy/65">
-            <span className="font-semibold text-navy">
-              Make every paper count.
-            </span>{" "}
-            Attempt it on your own first, then revisit the topics you found
-            difficult.
-          </p>
         </div>
       </div>
     </section>

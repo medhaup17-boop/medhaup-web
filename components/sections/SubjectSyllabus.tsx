@@ -57,16 +57,11 @@ export default function SubjectSyllabus({ subjects }: SubjectSyllabusProps) {
           transition={{ duration: 0.5 }}
           className="mb-14 max-w-2xl"
         >
-          <span className="inline-block rounded-full border border-navy/15 bg-navy/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-            Published Subject Guides
-          </span>
-          <h2 className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
-            Explore your study guides —{" "}
-            <span className="text-orange">subject by subject</span>
+          <h2 className="font-heading text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
+            Subject <span className="text-orange">Study Guides</span>
           </h2>
           <p className="mt-4 text-navy/65">
-            Browse the subject guides published by medhaup, with PDF downloads
-            where available. Counts are publisher-supplied references; check
+            Counts are publisher-supplied references; check
             each guide for its source and year. They are not verified 2027 exam
             weightages.
           </p>
@@ -126,17 +121,6 @@ export default function SubjectSyllabus({ subjects }: SubjectSyllabusProps) {
             );
           })}
         </div>
-
-        {/* ---------- Footnote ---------- */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-8 text-center text-sm text-navy/50"
-        >
-          Download links appear only where a PDF has been published.
-        </motion.p>
       </div>
     </section>
   );

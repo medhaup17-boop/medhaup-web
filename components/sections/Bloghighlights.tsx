@@ -3,7 +3,7 @@
 import Link from "next/link";
 import BlogImage from "@/components/ui/BlogImage";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, BookOpen, Clock, Newspaper } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Clock } from "lucide-react";
 import type { BlogPost } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
@@ -106,21 +106,12 @@ export default function BlogHighlights({ posts }: { posts: BlogPost[] }) {
           className="mb-12 flex flex-wrap items-end justify-between gap-6"
         >
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
-              <Newspaper size={13} className="text-orange" />
-              From the Blog
-            </span>
             <h2
               id="blog-highlights-heading"
-              className="font-heading mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl"
+              className="font-heading text-3xl font-extrabold leading-tight text-white sm:text-4xl"
             >
-              Fresh strategies, straight from the{" "}
-              <span className="text-orange">medhaup desk</span>
+              Latest <span className="text-orange">Articles</span>
             </h2>
-            <p className="mt-4 text-white/65">
-              Exam strategy, subject guides and preparation tips for ANM/GNM
-              aspirants — written by our faculty in simple language.
-            </p>
           </div>
 
           <Link
@@ -155,9 +146,6 @@ export default function BlogHighlights({ posts }: { posts: BlogPost[] }) {
                   sizes="(max-width: 1024px) 100vw, 60vw"
                   priorityIcon={52}
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-orange px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-lg shadow-orange/30">
-                  Latest
-                </span>
               </div>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
                 {featured.tags.length > 0 && (

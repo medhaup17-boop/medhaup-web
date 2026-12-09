@@ -49,8 +49,8 @@ const FAQS = [
     a: "If you use the app, you pay securely inside the app when you enrol. If you request admission guidance, we'll explain the process before you pay.",
   },
   {
-    q: "Can I join with an initial payment?",
-    a: `Yes. The Black Friday Sale fee for ${CHAMPION_BATCH.name} is ${formatINR(CHAMPION_BATCH.offerPrice)}, reduced from ${formatINR(CHAMPION_BATCH.regularPrice)}. Join with ${formatINR(CHAMPION_BATCH.joiningAmount)} and pay the remaining ${formatINR(CHAMPION_BATCH.remainingAmount)} according to the applicable payment schedule.`,
+    q: "What is the course fee?",
+    a: `The total course fee for ${CHAMPION_BATCH.name} is ${formatINR(CHAMPION_BATCH.regularPrice)}. EMI is also available. Review the payment details in the medhaup app or request admission guidance before enrolling.`,
   },
   {
     q: "What if the batch fills up?",
@@ -129,7 +129,7 @@ export default function AdmissionPageContent({
     {
       icon: IndianRupee,
       label: "Fee",
-      value: `${formatINR(CHAMPION_BATCH.offerPrice)} total · Join with ${formatINR(CHAMPION_BATCH.joiningAmount)}`,
+      value: `${formatINR(CHAMPION_BATCH.regularPrice)} total · EMI available`,
     },
   ];
 
@@ -231,11 +231,10 @@ export default function AdmissionPageContent({
                   Admit yourself in the app
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-white/65">
-                  Download the medhaup app and choose {CHAMPION_BATCH.name}.
-                  The Black Friday Sale fee is {formatINR(CHAMPION_BATCH.offerPrice)}.
-                  Join with {formatINR(CHAMPION_BATCH.joiningAmount)} and pay the
-                  remaining {formatINR(CHAMPION_BATCH.remainingAmount)} according
-                  to the applicable payment schedule.
+                  Download the medhaup app and choose {CHAMPION_BATCH.name}. The
+                  total course fee is {formatINR(CHAMPION_BATCH.regularPrice)}.
+                  EMI is also available. Review the payment details in the app
+                  before enrolling.
                 </p>
 
                 <ol className="mt-6 space-y-3">
@@ -302,7 +301,10 @@ export default function AdmissionPageContent({
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-navy/8 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-navy">
                 Need help enrolling?
               </span>
-              <h2 id="admission-guidance-heading" className="font-heading mt-5 text-2xl font-extrabold text-navy">
+              <h2
+                id="admission-guidance-heading"
+                className="font-heading mt-5 text-2xl font-extrabold text-navy"
+              >
                 Admission guidance
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-navy/60">
@@ -311,32 +313,26 @@ export default function AdmissionPageContent({
               </p>
 
               <div className="mt-5 rounded-2xl border border-orange/25 bg-white p-4 sm:p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-navy/65">Black Friday Sale</p>
-                <p className="font-heading mt-1 text-sm font-bold text-navy">{CHAMPION_BATCH.name}</p>
-                <p className="mt-3 text-sm text-navy/65">
-                  Regular price <del>{formatINR(CHAMPION_BATCH.regularPrice)}</del>
+                <p className="text-xs font-bold uppercase tracking-wider text-navy/65">
+                  Course fee
                 </p>
-                <p className="font-heading mt-1 text-3xl font-extrabold text-navy">
-                  {formatINR(CHAMPION_BATCH.offerPrice)} <span className="text-sm font-semibold">total</span>
+                <p className="font-heading mt-1 text-sm font-bold text-navy">
+                  {CHAMPION_BATCH.name}
                 </p>
-                <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-navy/10 pt-4 text-sm">
-                  <div>
-                    <dt className="text-navy/65">Joining amount</dt>
-                    <dd className="mt-1 font-bold text-navy">{formatINR(CHAMPION_BATCH.joiningAmount)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-navy/65">Remaining amount</dt>
-                    <dd className="mt-1 font-bold text-navy">{formatINR(CHAMPION_BATCH.remainingAmount)}</dd>
-                  </div>
-                </dl>
+                <p className="font-heading mt-3 text-3xl font-extrabold text-navy">
+                  {formatINR(CHAMPION_BATCH.regularPrice)}{" "}
+                  <span className="text-sm font-semibold">total</span>
+                </p>
+                <p className="mt-2 text-sm font-bold text-orange-dark">
+                  EMI is also available.
+                </p>
                 <p className="mt-3 text-xs leading-5 text-navy/65">
-                  Pay the remaining amount according to the applicable payment schedule.
-                  Course access lasts until the ANM/GNM 2027 entrance examination,
-                  subject to the platform&apos;s access policy.
+                  Course access lasts until the ANM/GNM 2027 entrance
+                  examination, subject to the platform&apos;s access policy.
                 </p>
                 <p className="mt-2 text-xs leading-5 text-navy/65">
-                  Fees, including the joining amount, are non-refundable except
-                  where required by applicable law.
+                  Course fees are non-refundable except where required by
+                  applicable law.
                 </p>
               </div>
 
@@ -366,7 +362,11 @@ export default function AdmissionPageContent({
                   </a>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} aria-labelledby="admission-guidance-heading" className="mt-6 space-y-4">
+                <form
+                  onSubmit={handleSubmit}
+                  aria-labelledby="admission-guidance-heading"
+                  className="mt-6 space-y-4"
+                >
                   <input
                     type="checkbox"
                     name="botcheck"

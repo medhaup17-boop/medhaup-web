@@ -160,76 +160,52 @@ export const metadata: Metadata = {
 /*                                SEO CONTENT                                 */
 /* -------------------------------------------------------------------------- */
 
-const SEO_LINKS = [
+const RESOURCE_LINKS = [
   {
     href: "/course",
     title: "ANM & GNM Course",
-    description:
-      "Explore MedhaUp's focused preparation program for the WBJEEB ANM(R) & GNM entrance examination.",
   },
   {
     href: "/norcet",
     title: "NORCET Preparation",
-    description:
-      "Prepare for the AIIMS Nursing Officer exam with medhaup. Explore subjects, syllabus and exam pattern.",
   },
   {
     href: "/syllabus",
     title: "ANM GNM Syllabus",
-    description:
-      "Understand the subject-wise ANM & GNM syllabus and what you need to prepare for the entrance exam.",
   },
   {
     href: "/pyq",
     title: "ANM GNM Previous Year Questions",
-    description:
-      "Practice ANM & GNM previous year questions and understand the pattern of questions asked in earlier examinations.",
   },
   {
     href: "/current-affairs",
     title: "ANM GNM Current Affairs",
-    description:
-      "Study current affairs and general awareness material created for nursing entrance preparation.",
   },
   {
     href: "/resources",
     title: "Free Preparation Resources",
-    description:
-      "Access useful study resources, notes and preparation material for ANM & GNM aspirants.",
   },
   {
     href: "/blogs",
     title: "ANM GNM Preparation Guides",
-    description:
-      "Read exam strategies, study guides and preparation articles for West Bengal nursing entrance aspirants.",
   },
 ];
 
 const FAQS = [
   {
-    question: "What is medhaup?",
+    question: "Which courses are available?",
     answer:
-      "medhaup is an education platform focused on preparation for the WBJEEB ANM(R) & GNM Common Entrance Test in West Bengal. The preparation approach includes concept learning, subject-wise practice, syllabus guidance and exam-focused resources.",
-  },
-  {
-    question: "Which entrance exam does medhaup focus on?",
-    answer:
-      "medhaup offers courses for ANM/GNM entrance, JENPAS(UG), JEPBN, JEMScN, NORCET and RRB Nursing, plus year-wise ANM, GNM and D.Pharmacy courses. Explore the course pages for subjects, syllabus and enrolment enquiries.",
-  },
-  {
-    question: "Is medhaup preparing students for ANM GNM 2027?",
-    answer:
-      "Yes. medhaup's current preparation program is designed for students targeting the 2027 ANM and GNM entrance examination cycle.",
+      "ANM/GNM entrance, JENPAS(UG), JEPBN, JEMScN, NORCET and RRB Nursing, plus year-wise ANM, GNM and D.Pharmacy courses.",
   },
   {
     question: "Are medhaup classes available in Bengali and English?",
     answer:
-      "Yes. medhaup explains concepts in Bengali and English so that students can understand the syllabus clearly while also becoming comfortable with the language used in the entrance examination.",
+      "Yes. Classes are taught in Bengali and English.",
   },
   {
     question: "Which subjects are covered for ANM GNM preparation?",
     answer:
-      "Preparation covers the major ANM and GNM entrance subjects including Life Science, Physical Science, Mathematics, Basic English, General Knowledge and Logical Reasoning.",
+      "Life Science, Physical Science, Mathematics, Basic English, General Knowledge and Logical Reasoning.",
   },
   {
     question: "Does medhaup offer NORCET preparation?",
@@ -239,7 +215,7 @@ const FAQS = [
   {
     question: "Can I get ANM GNM syllabus and previous year questions?",
     answer:
-      "Published syllabus documents, previous-year papers and study materials are available in their dedicated sections. Check each library for current availability; sections without published uploads display an availability notice.",
+      "Find published syllabus PDFs, previous-year papers and study notes in the Syllabus, PYQs and Resources sections.",
   },
 ];
 
@@ -421,7 +397,7 @@ export default async function Home() {
         {subjects.length > 0 && <SubjectSyllabus subjects={subjects} />}
 
         {/* ------------------------------------------------------------------ */}
-        {/* Crawlable SEO + Internal Linking Section                           */}
+        {/* Study resources                                                    */}
         {/* ------------------------------------------------------------------ */}
 
         <section
@@ -430,103 +406,37 @@ export default async function Home() {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="inline-block rounded-full border border-navy/15 bg-navy/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-                ANM &amp; GNM Preparation
-              </span>
-
               <h2
                 id="anm-gnm-preparation-heading"
-                className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+                className="font-heading text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
               >
-                WBJEEB ANM &amp; GNM 2027 preparation for{" "}
-                <span className="text-orange">
-                  West Bengal nursing aspirants
-                </span>
+                Study resources
               </h2>
-
-              <p className="mt-5 text-base leading-8 text-navy/70">
-                medhaup is built for students preparing for the WBJEEB ANM(R)
-                &amp; GNM Common Entrance Test in West Bengal. Instead of mixing
-                nursing entrance preparation with unrelated competitive exams,
-                the learning experience focuses on the subjects, concepts and
-                practice required by ANM and GNM aspirants.
-              </p>
-
-              <p className="mt-4 text-base leading-8 text-navy/70">
-                Students preparing for ANM GNM 2027 can study Life Science,
-                Physical Science, Mathematics, Basic English, General Knowledge
-                and Logical Reasoning, while using syllabus resources, previous
-                year questions, current affairs and exam-focused study material
-                to build a structured preparation plan.
-              </p>
             </div>
 
-            {/* -------------------------------------------------------------- */}
-            {/* SEO Internal Links                                             */}
-            {/* -------------------------------------------------------------- */}
-
-            <nav aria-label="ANM GNM preparation resources" className="mt-14">
+            <nav aria-label="ANM GNM preparation resources" className="mt-8">
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {SEO_LINKS.map((item) => (
+                {RESOURCE_LINKS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group rounded-2xl border border-navy/10 bg-cream p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange/40 hover:shadow-lg hover:shadow-navy/10"
+                    className="group flex items-center justify-between gap-4 rounded-2xl border border-navy/10 bg-cream p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange/40 hover:shadow-lg hover:shadow-navy/10"
                   >
                     <h3 className="font-heading text-lg font-bold text-navy transition-colors group-hover:text-orange">
                       {item.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-navy/65">
-                      {item.description}
-                    </p>
-
-                    <span className="mt-4 inline-flex items-center text-sm font-bold text-orange">
-                      Explore
-                      <span
-                        aria-hidden="true"
-                        className="ml-1 transition-transform group-hover:translate-x-1"
-                      >
-                        →
-                      </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-orange transition-transform group-hover:translate-x-1"
+                    >
+                      →
                     </span>
                   </Link>
                 ))}
               </div>
             </nav>
 
-            {/* -------------------------------------------------------------- */}
-            {/* Additional semantic copy                                      */}
-            {/* -------------------------------------------------------------- */}
-
-            <div className="mt-16 grid gap-8 rounded-3xl bg-navy p-7 text-white sm:p-10 lg:grid-cols-2 lg:gap-12">
-              <div>
-                <h2 className="font-heading text-2xl font-extrabold sm:text-3xl">
-                  Prepare specifically for ANM &amp; GNM
-                </h2>
-
-                <p className="mt-4 leading-7 text-white/75">
-                  Nursing entrance preparation becomes easier to organise when
-                  the syllabus, previous questions, subject practice and
-                  revision resources follow the same exam goal. medhaup brings
-                  these parts together for students targeting ANM and GNM
-                  admissions in West Bengal.
-                </p>
-              </div>
-
-              <div>
-                <h2 className="font-heading text-2xl font-extrabold sm:text-3xl">
-                  বাংলা + English learning support
-                </h2>
-
-                <p className="mt-4 leading-7 text-white/75">
-                  Concepts are explained using Bengali and English so students
-                  can understand difficult topics clearly while becoming
-                  comfortable with the terminology they encounter during
-                  entrance preparation.
-                </p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -547,21 +457,12 @@ export default async function Home() {
         >
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
-              <span className="inline-block rounded-full border border-navy/15 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-                Frequently Asked Questions
-              </span>
-
               <h2
                 id="faq-heading"
-                className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+                className="font-heading text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
               >
-                ANM GNM preparation <span className="text-orange">FAQs</span>
+                Frequently asked questions
               </h2>
-
-              <p className="mx-auto mt-4 max-w-2xl leading-7 text-navy/65">
-                Common questions from students preparing for the West Bengal
-                ANM(R) &amp; GNM nursing entrance examination.
-              </p>
             </div>
 
             <div className="mt-12 space-y-4">

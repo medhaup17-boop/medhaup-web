@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, HeartPulse } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useCourseMotion } from "@/components/ui/useCourseMotion";
 import { ANM_PATH, ANM_YEARS } from "@/lib/anm";
 
@@ -16,20 +16,15 @@ export default function AnmTeaser() {
     >
       <div className="mx-auto grid max-w-6xl items-center gap-8 rounded-3xl border border-navy/10 bg-cream p-6 sm:p-10 lg:grid-cols-[1fr_auto]">
         <motion.div {...reveal()}>
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-dark">
-            <HeartPulse size={18} aria-hidden="true" />
-            ANM studies
-          </span>
           <h2
             id="anm-teaser-heading"
-            className="font-heading mt-4 text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+            className="font-heading text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
-            ANM 1st &amp; 2nd year.
+            ANM 1st &amp; 2nd year
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-7 text-navy/65">
-            A course for Auxiliary Nursing and Midwifery 1st and 2nd year
-            students. Explore year-wise subjects, the syllabus and exam pattern,
-            and ask for enrolment details.
+            Year-wise subjects, syllabus and exam pattern for Auxiliary Nursing
+            and Midwifery students.
           </p>
         </motion.div>
         <motion.div {...reveal(0.12)} className="lg:min-w-64">

@@ -9,7 +9,7 @@ Prepared 3 December 2026 for medhaup. GEO here means improving discovery and acc
 - Build organization contact details and social links from public site settings.
 - Add optional article author, reviewer, review date and language fields, live Markdown preview, source/structure reminders, summary and reading-time fallbacks, and real saved modification dates.
 - Correct ANM/GNM subject counts using the cited 2026 WBJEEB bulletin. Keep its reference year explicit on 2027 preparation pages.
-- Distinguish the regular 12-month course prices from the CHAMPION until-exam offer without changing prices.
+- Distinguish the regular 12-month course prices from the CHAMPION until-exam batch and its current fee.
 
 These changes are local source changes. They do not deploy the website, update remote content or create search-console accounts.
 

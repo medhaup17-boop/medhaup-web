@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -8,7 +7,6 @@ import {
   MessageCircle,
   Phone,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import { PLAY_STORE_URL } from "@/lib/app-links";
 import { CHAMPION_BATCH } from "@/lib/champion-batch";
@@ -16,7 +14,7 @@ import { formatINR } from "@/lib/coursePricing";
 
 const FEATURES = [
   "Live Interactive Classes",
-  "Recorded Classes – Learn Anytime",
+  "Class Recordings",
   "Complete Syllabus Coverage",
   "Chapter-wise Study Materials (PDF)",
   "Daily Practice Papers (DPPs)",
@@ -37,10 +35,10 @@ const FACULTY = [
 const TERMS = [
   {
     title: "Non-Refundable Fees:",
-    text: "All payments made towards this batch, including the initial joining amount of ₹450, are non-refundable, except where a refund is required by applicable law.",
+    text: "All payments made towards this batch are non-refundable, except where a refund is required by applicable law.",
   },
   {
-    text: "The total discounted course fee is ₹1,350. Students enrolling with ₹450 must pay the remaining ₹900 according to the applicable payment schedule.",
+    text: `The total course fee is ${formatINR(CHAMPION_BATCH.regularPrice)}. EMI is also available. Confirm payment details in the medhaup app before enrolling.`,
   },
   {
     text: "Course access will remain available until the ANM/GNM 2027 entrance examination, subject to the platform’s access policy.",
@@ -55,104 +53,60 @@ export default function ChampionBatch() {
       className="scroll-mt-24 bg-white py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-9 flex flex-col gap-5 sm:mb-12 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-orange/25 bg-orange/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-navy">
-              <Sparkles size={14} aria-hidden="true" />
-              New batch · ANM/GNM 2027
-            </p>
-            <h2
-              id="champion-batch-heading"
-              className="font-heading mt-5 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl lg:text-5xl"
-            >
-              CHAMPION BATCH <span className="text-orange-dark">– 2027</span>
-            </h2>
-            <p className="mt-3 text-sm text-navy/70 sm:text-base">
-              By <span className="font-bold text-navy">medhaup</span>
-              <span aria-hidden="true" className="mx-2 text-navy/30">
-                |
-              </span>
-              Clear Concept, Score Up
-            </p>
-          </div>
-          <p className="max-w-64 text-sm leading-6 text-navy/65">
-            Your Preparation. Our Guidance.
-            <br />
-            <span className="font-semibold text-navy">Your Success.</span>
-          </p>
-        </div>
+        <h2
+          id="champion-batch-heading"
+          className="font-heading mb-9 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:mb-12 sm:text-4xl lg:text-5xl"
+        >
+          CHAMPION BATCH <span className="text-orange-dark">– 2027</span>
+        </h2>
 
         <div className="overflow-hidden rounded-[2rem] border border-navy/10 bg-cream shadow-xl shadow-navy/5">
           <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
             <div className="p-5 sm:p-8">
-              <Image
-                src="https://res.cloudinary.com/dxzuvk7np/image/upload/v1796192572/WhatsApp_Image_2026-12-02_at_11.31.19_AM_daoh8p.jpg"
-                alt="medhaup Champion Batch for ANM/GNM 2027, featuring the teaching faculty and promotional offer"
-                width={640}
-                height={640}
-                sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 1023px) calc(100vw - 112px), 516px"
-                className="h-auto w-full rounded-2xl"
-              />
-
-              <div className="mt-6 flex items-start gap-3">
-                <GraduationCap
-                  size={22}
-                  className="mt-0.5 shrink-0 text-orange-dark"
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-navy p-6 text-center text-white sm:p-8">
+                <div
                   aria-hidden="true"
+                  className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[32px] border-white/5"
                 />
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-navy/60">
-                    Exam name
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-20 -left-12 h-64 w-64 rounded-full border-[40px] border-orange/15"
+                />
+                <div className="relative">
+                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-white/10 text-orange">
+                    <GraduationCap
+                      size={32}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <p className="font-heading mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    ANM (R) &amp; GNM 2027
                   </p>
-                  <p className="font-heading mt-1 text-base font-bold leading-6 text-navy">
-                    WB ANM (R) &amp; GNM Entrance Examination 2027
+                  <p className="mt-3 text-sm leading-6 text-white/75">
+                    West Bengal entrance examination
                   </p>
                 </div>
               </div>
+
             </div>
 
             <div className="flex flex-col justify-center border-t border-navy/10 bg-white p-6 sm:p-9 lg:border-l lg:border-t-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-navy/60">
-                Course fees
-              </p>
-              <h3 className="font-heading mt-2 text-xl font-extrabold text-navy">
-                Black Friday Sale
+              <h3 className="font-heading text-xl font-extrabold text-navy">
+                Course fee
               </h3>
-              <p className="mt-6 text-sm text-navy/65">
-                Regular price{" "}
-                <del className="ml-2 decoration-navy/50">
-                  {formatINR(CHAMPION_BATCH.regularPrice)}
-                </del>
-              </p>
-              <p className="font-heading mt-2 flex flex-wrap items-baseline gap-x-3 text-navy">
+              <p className="font-heading mt-6 flex flex-wrap items-baseline gap-x-3 text-navy">
                 <span className="text-5xl font-extrabold tracking-tight sm:text-6xl">
-                  {formatINR(CHAMPION_BATCH.offerPrice)}
+                  {formatINR(CHAMPION_BATCH.regularPrice)}
                 </span>
-                <span className="text-lg font-bold">Only</span>
+                <span className="text-lg font-bold">total</span>
+              </p>
+              <p className="mt-3 text-sm font-bold text-orange-dark">
+                EMI is also available.
               </p>
               <p className="mt-2 text-sm text-navy/65">
-                Total discounted course fee
+                Access until the ANM/GNM 2027 entrance examination
               </p>
-
-              <dl className="mt-6 grid grid-cols-2 divide-x divide-orange/25 rounded-2xl border border-orange/25 bg-orange/10 py-4">
-                <div className="px-4 sm:px-5">
-                  <dt className="text-xs font-semibold text-navy/70">
-                    Join now
-                  </dt>
-                  <dd className="font-heading mt-1 text-2xl font-extrabold text-navy">
-                    {formatINR(CHAMPION_BATCH.joiningAmount)}{" "}
-                    <span className="text-xs font-semibold">Only</span>
-                  </dd>
-                </div>
-                <div className="px-4 sm:px-5">
-                  <dt className="text-xs font-semibold text-navy/70">
-                    Remaining amount
-                  </dt>
-                  <dd className="font-heading mt-1 text-2xl font-extrabold text-navy">
-                    {formatINR(CHAMPION_BATCH.remainingAmount)}
-                  </dd>
-                </div>
-              </dl>
 
               <a
                 href={PLAY_STORE_URL}
@@ -161,17 +115,13 @@ export default function ChampionBatch() {
                 data-analytics-placement="champion-batch"
                 className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-orange px-5 py-3.5 text-sm font-bold text-navy transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
               >
-                Join now for {formatINR(CHAMPION_BATCH.joiningAmount)}
+                Enroll in the medhaup app
                 <ArrowUpRight size={18} aria-hidden="true" />
                 <span className="sr-only">
                   {" "}
-                  in the medhaup app on Google Play (opens in a new tab)
+                  on Google Play (opens in a new tab)
                 </span>
               </a>
-              <p className="mt-3 text-center text-xs leading-5 text-navy/65">
-                Enroll through the medhaup app. ₹900 remains payable as per the
-                applicable payment schedule.
-              </p>
               <Link
                 href={CHAMPION_BATCH.guidanceHref}
                 data-analytics-placement="champion-batch-guidance"
@@ -180,14 +130,9 @@ export default function ChampionBatch() {
                 <MessageCircle size={18} aria-hidden="true" />
                 Get admission guidance
               </Link>
-              <p className="mt-2 text-center text-xs leading-5 text-navy/65">
-                Need help enrolling? Share your details and we&apos;ll guide
-                you.
-              </p>
               <p className="mt-4 border-t border-navy/10 pt-4 text-xs leading-5 text-navy/65">
-                Fees, including the ₹450 joining amount, are non-refundable,
-                except where required by applicable law. Review the terms below
-                before paying.
+                Course fees are non-refundable, except where required by
+                applicable law. Review the terms below before paying.
               </p>
             </div>
           </div>
@@ -215,7 +160,7 @@ export default function ChampionBatch() {
 
           <div>
             <h3 className="font-heading text-xl font-extrabold text-navy sm:text-2xl">
-              Our expert faculty
+              Faculty
             </h3>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               {FACULTY.map((teacher) => (
@@ -262,7 +207,7 @@ export default function ChampionBatch() {
                 className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-orange underline-offset-4 hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange"
               >
                 <MessageCircle size={16} aria-hidden="true" />
-                Need help? Get admission guidance
+                Admission guidance
               </Link>
             </div>
           </div>
@@ -304,9 +249,6 @@ export default function ChampionBatch() {
           </ol>
         </details>
 
-        <p className="mt-7 text-center text-xs font-medium text-navy/60">
-          medhaup – Clear Concept, Score Up
-        </p>
       </div>
     </section>
   );

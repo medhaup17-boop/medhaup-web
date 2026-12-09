@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, TrainFront } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { RRB_PATH } from "@/lib/rrb";
 
 export default function RrbTeaser() {
@@ -10,19 +10,15 @@ export default function RrbTeaser() {
     >
       <div className="mx-auto grid max-w-6xl items-center gap-8 rounded-3xl bg-navy p-6 text-white sm:p-10 lg:grid-cols-[1fr_auto]">
         <div>
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange">
-            <TrainFront size={18} aria-hidden="true" />
-            RRB Nursing Preparation
-          </p>
           <h2
             id="rrb-teaser-heading"
-            className="font-heading mt-5 text-3xl font-extrabold sm:text-4xl"
+            className="font-heading text-3xl font-extrabold sm:text-4xl"
           >
-            Take your nursing career to the railways.
+            RRB Nursing Superintendent preparation
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70">
-            Prepare for Nursing Superintendent recruitment with medhaup. Explore
-            the nursing subjects, full syllabus and 100-mark CBT pattern.
+            Nursing subjects, the full syllabus and the 100-mark CBT pattern
+            for railway recruitment.
           </p>
         </div>
         <Link

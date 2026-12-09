@@ -22,7 +22,7 @@ const FAQS = [
   {
     question: "What is the medhaup ANM GNM 2027 online course?",
     answer:
-      `It is a regular ${COURSE_DURATION_MONTHS}-month online preparation program for students targeting the West Bengal ANM(R) & GNM entrance examination. The course combines live classes, class recordings, bilingual notes, mock tests, previous-year-question practice and doubt support in one program. The CHAMPION batch offer has a separate until-exam access period, explained on the admission page.`,
+      `It is a regular ${COURSE_DURATION_MONTHS}-month online preparation program for students targeting the West Bengal ANM(R) & GNM entrance examination. The course combines live classes, class recordings, bilingual notes, mock tests, previous-year-question practice and doubt support in one program. The CHAMPION batch has a separate until-exam access period, explained on the admission page.`,
   },
   {
     question: "Is this course specifically for the WBJEEB ANM(R) & GNM exam?",
@@ -52,7 +52,7 @@ const FAQS = [
   {
     question: "What is the duration and fee of the medhaup ANM GNM course?",
     answer:
-      `The regular ${COURSE_DURATION_MONTHS}-month course costs ${formatINR(COURSE_PLANS[0].price)} for new students and ${formatINR(COURSE_PLANS[1].price)} for returning medhaup students, with EMI available. The separate CHAMPION batch offer is ${formatINR(CHAMPION_BATCH.offerPrice)}, with ${formatINR(CHAMPION_BATCH.joiningAmount)} at joining and ${formatINR(CHAMPION_BATCH.remainingAmount)} remaining under the applicable payment schedule. CHAMPION access lasts until the ANM/GNM 2027 entrance examination, subject to the platform's access policy. See admission for current offer details.`,
+      `The regular ${COURSE_DURATION_MONTHS}-month course costs ${formatINR(COURSE_PLANS[0].price)} for new students and ${formatINR(COURSE_PLANS[1].price)} for returning medhaup students, with EMI available. The separate CHAMPION batch fee is ${formatINR(CHAMPION_BATCH.regularPrice)} total. EMI is also available for the CHAMPION batch. CHAMPION access lasts until the ANM/GNM 2027 entrance examination, subject to the platform's access policy. See admission for current batch details.`,
   },
   {
     question: "Which examination year does the exam pattern on this page follow?",

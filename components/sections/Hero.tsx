@@ -48,27 +48,14 @@ export default function Hero({ downloads }: { downloads: SyllabusDownload[] }) {
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
         {/* ---------- Left: copy ---------- */}
         <div className="text-center lg:text-left">
-          {/* Eyebrow */}
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={0}
-            className="inline-flex items-center gap-2 rounded-full border border-navy/15 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-navy shadow-sm"
-          >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-orange" />
-            WBJEEB ANM/GNM PREPARATION
-          </motion.div>
-
           {/* Headline */}
           <motion.h1
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            custom={1}
-            className="font-heading mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]"
+            custom={0}
+            className="font-heading text-4xl font-extrabold leading-[1.12] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]"
           >
-            Crack{" "}
             <span className="relative inline-block text-orange">
               ANM/GNM 2027
               <svg
@@ -87,7 +74,7 @@ export default function Hero({ downloads }: { downloads: SyllabusDownload[] }) {
                 />
               </svg>
             </span>
-            {" with medhaup"}
+            {" preparation"}
           </motion.h1>
 
           {/* Subheadline */}
@@ -95,11 +82,11 @@ export default function Hero({ downloads }: { downloads: SyllabusDownload[] }) {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            custom={2}
+            custom={1}
             className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-navy/70 sm:text-lg lg:mx-0"
           >
-            বাংলা ও ইংরেজিতে ক্লাস — structured strategy, chapter-wise practice,
-            and a syllabus built only for West Bengal&apos;s nursing entrance.
+            বাংলা ও ইংরেজিতে ক্লাস — recordings, mock tests and chapter-wise
+            practice for the WBJEEB entrance exam.
           </motion.p>
 
           {/* CTAs */}
@@ -107,7 +94,7 @@ export default function Hero({ downloads }: { downloads: SyllabusDownload[] }) {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            custom={3}
+            custom={2}
             className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
           >
             <Link
@@ -128,7 +115,7 @@ export default function Hero({ downloads }: { downloads: SyllabusDownload[] }) {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            custom={4}
+            custom={3}
             className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-5 lg:justify-start"
           >
             {STATS.map((stat) => (

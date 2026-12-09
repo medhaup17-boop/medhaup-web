@@ -69,8 +69,8 @@ test("admission answers retain distinct regular-plan and CHAMPION access terms",
   const context = await buildTrustedPageContext("/admission", 6_500);
 
   assert.match(context.content, /regular full 12-month course fee is ₹1,800.*₹1,500/);
-  assert.match(context.content, /separate batch offer at ₹1,350/);
-  assert.match(context.content, /₹450 to join and ₹900 remaining/);
+  assert.match(context.content, /separate batch priced at ₹2,000/);
+  assert.doesNotMatch(context.content, /₹1,350|₹450 to join|₹900 remaining/);
   assert.match(context.content, /access lasts until the ANM\/GNM 2027 entrance examination/);
   assert.match(context.content, /do not describe it as the regular 12-month plan/);
 });

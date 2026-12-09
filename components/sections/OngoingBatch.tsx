@@ -181,16 +181,9 @@ export default function OngoingBatch({ batches }: { batches: Batch[] }) {
           transition={{ duration: 0.5 }}
           className="mb-12 text-center"
         >
-          <span className="inline-block rounded-full border border-orange/30 bg-orange/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-orange-dark">
-            Now Enrolling
-          </span>
-          <h2 className="font-heading mt-4 text-3xl font-extrabold text-navy sm:text-4xl">
+          <h2 className="font-heading text-3xl font-extrabold text-navy sm:text-4xl">
             Ongoing Batch
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-navy/60">
-            Admissions are open — seats are limited per batch to keep classes
-            focused.
-          </p>
         </motion.div>
 
         {/* Batch cards — auto-adapts: 1 batch = single wide card, 2 = grid */}
